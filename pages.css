@@ -1,124 +1,169 @@
-/* Resetovanje osnovnih margina da meni ide od ivice do ivice */
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
 }
 
-/* Izgled same trake menija */
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #0b2545; /* Tamno plava sportska boja */
-    padding: 15px 40px;
-}
-
-/* Logo sa leve strane */
-.logo {
-    color: #ffffff;
-    font-size: 22px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
-/* Lista linkova sa desne strane */
-.nav-links {
-    list-style: none;
-    display: flex;
-    gap: 25px;
-}
-
-/* Izgled pojedinačnih linkova */
-.nav-links a {
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 16px;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
-
-/* Promena boje kada pređeš mišem preko linka */
-.nav-links a:hover {
-    color: #e63946; /* Crvena akcentna boja */
-}
-/* Pozadina cele stranice */
 body {
-    background-color: #f4f6f9;
-    color: #1d3557;
-    line-height: 1.6;
+  background-color: #f4f6f9;
+  color: #1e293b;
 }
 
-/* Gornji baner sa naslovom */
+/* Navigacija */
+header {
+  background-color: #0b2239;
+  padding: 18px 40px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav .logo {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 25px;
+}
+
+nav ul li a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+nav ul li a:hover {
+  text-decoration: underline;
+}
+
+/* Tamnoplavi baner */
 .hero {
-    background-color: #1d3557;
-    color: #ffffff;
-    text-align: center;
-    padding: 50px 20px;
+  background-color: #163354;
+  color: #ffffff;
+  text-align: center;
+  padding: 60px 20px;
 }
 
 .hero h1 {
-    font-size: 36px;
-    margin-bottom: 10px;
+  font-size: 36px;
+  margin-bottom: 12px;
 }
 
 .hero p {
-    font-size: 18px;
-    color: #dbe4ee;
+  font-size: 16px;
+  color: #e2e8f0;
 }
 
-/* Glavni kontejner koji drži tekst na sredini */
-.container {
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 0 20px;
+/* Glavni sadržaj i bela kartica */
+.glavni-sadrzaj {
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 0 20px;
 }
 
-/* Bele kartice za tekst */
-.card {
-    background-color: #ffffff;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    margin-bottom: 25px;
+.kartica {
+  background-color: #ffffff;
+  padding: 35px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-.card h2, .card h3 {
-    color: #0b2545;
-    margin-bottom: 15px;
+.kartica h2 {
+  color: #0f2942;
+  margin-bottom: 16px;
+  font-size: 24px;
 }
 
-.card p {
-    margin-bottom: 12px;
+.kartica p {
+  line-height: 1.6;
+  margin-bottom: 14px;
+  color: #334155;
 }
 
-/* Lista pravila igrice */
-.rules-list {
-    margin-left: 20px;
-    margin-top: 10px;
+.kartica p:last-child {
+  margin-bottom: 0;
 }
 
-.rules-list li {
-    margin-bottom: 8px;
+/* Login stranica */
+.login-glavni {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  padding: 20px;
 }
 
-/* Dve kartice jedna pored druge na About stranici */
-.team-grid {
-    display: flex;
-    gap: 20px;
+.login-kartica {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.team-grid .card {
-    flex: 1;
+.login-kartica h2 {
+  color: #0f2942;
+  margin-bottom: 8px;
+  text-align: center;
 }
 
-/* Dno stranice */
-.footer {
-    text-align: center;
-    padding: 20px;
-    background-color: #0b2545;
-    color: #ffffff;
-    margin-top: 50px;
-    font-size: 14px;
+.login-opis {
+  color: #555555;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 25px;
+  line-height: 1.4;
+}
+
+.login-forma .polje {
+  margin-bottom: 18px;
+}
+
+.login-forma label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  color: #0f2942;
+  margin-bottom: 6px;
+}
+
+.login-forma input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.login-forma input:focus {
+  outline: none;
+  border-color: #163a5f;
+}
+
+.dugme-prijava {
+  width: 100%;
+  padding: 12px;
+  background-color: #0f4a85;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.dugme-prijava:hover {
+  background-color: #0b2239;
 }

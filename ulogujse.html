@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uloguj se - BG Maraton</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+  <header>
+    <nav>
+      <a href="igrica.html" class="logo">BG MARATON</a>
+      <ul>
+        <li><a href="igrica.html">Igrica</a></li>
+        <li><a href="info.html">Info</a></li>
+        <li><a href="about.html">O nama</a></li>
+        <li><a href="ulogujse.html">Uloguj se</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="login-glavni">
+    <div class="login-kartica">
+      <h2>Prijava takmičara</h2>
+      <p class="login-opis">Unesi svoje podatke da pristupiš igrici i rezultatima Beogradskog maratona.</p>
+
+      <form action="igrica.html" class="login-forma">
+        <div class="polje">
+          <label for="korisnik">Korisničko ime ili Email</label>
+          <input type="text" id="korisnik" name="korisnik" placeholder="npr. marko123" required>
+        </div>
+
+        <div class="polje">
+          <label for="lozinka">Lozinka</label>
+          <input type="password" id="lozinka" name="lozinka" placeholder="Unesi lozinku" required>
+        </div>
+
+        <button type="submit" class="dugme-prijava">Uloguj se</button>
+      </form>
+    </div>
+  </main>
+
+</body>
+</html>
