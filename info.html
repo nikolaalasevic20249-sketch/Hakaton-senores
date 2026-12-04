@@ -6,7 +6,6 @@
   <title>Info - BG Maraton</title>
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
 </head>
 <body>
 
@@ -61,39 +60,43 @@
 
   <script src="auth.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
   <script>
-    const mapa = L.map('mapa-maraton').setView([44.8125, 20.4500], 13);
+    const mapa = L.map('mapa-maraton').setView([44.8125, 20.4480], 13);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles © Esri'
     }).addTo(mapa);
 
-    const kontrolneTacke = [
-      L.latLng(44.8105, 20.4660),
-      L.latLng(44.8058, 20.4765),
-      L.latLng(44.8024, 20.4663),
-      L.latLng(44.8065, 20.4585),
-      L.latLng(44.8150, 20.4535),
-      L.latLng(44.8147, 20.4455),
-      L.latLng(44.8195, 20.4215),
-      L.latLng(44.8085, 20.4280),
-      L.latLng(44.8147, 20.4455),
-      L.latLng(44.8150, 20.4535),
-      L.latLng(44.8142, 20.4606)
+    const trasaMaratona = [
+      [44.8105, 20.4660], // Start: Bulevar kralja Aleksandra
+      [44.8058, 20.4765], // Vukov spomenik
+      [44.8042, 20.4748], // Beogradska ulica
+      [44.8024, 20.4663], // Trg Slavija
+      [44.8065, 20.4585], // Nemanjina ulica
+      [44.8085, 20.4565], // Savski trg
+      [44.8115, 20.4545], // Karađorđeva ulica
+      [44.8150, 20.4535], // Ulaz na Brankov most
+      [44.8147, 20.4455], // Brankov most
+      [44.8145, 20.4380], // Izlaz sa Brankovog mosta
+      [44.8195, 20.4215], // Bulevar Mihajla Pupina
+      [44.8220, 20.4110], // Opština Novi Beograd
+      [44.8150, 20.4140], // Bulevar umetnosti
+      [44.8085, 20.4280], // Bulevar Milutina Milankovića
+      [44.8130, 20.4350], // Milentija Popovića
+      [44.8145, 20.4380], // Povratak ka Brankovom mostu
+      [44.8147, 20.4455], // Brankov most (povratak)
+      [44.8150, 20.4535], // Brankova ulica
+      [44.8155, 20.4575], // Zeleni venac
+      [44.8142, 20.4606]  // Cilj: Terazije
     ];
 
-    L.Routing.control({
-      waypoints: kontrolneTacke,
-      lineOptions: {
-        styles: [{ color: '#163a5f', weight: 5, opacity: 0.9 }]
-      },
-      createMarker: function() { return null; },
-      addWaypoints: false,
-      draggableWaypoints: false,
-      fitSelectedRoutes: true,
-      show: false
+    const linijaTrase = L.polyline(trasaMaratona, {
+      color: '#163a5f',
+      weight: 5,
+      opacity: 0.9
     }).addTo(mapa);
+
+    mapa.fitBounds(linijaTrase.getBounds());
 
     L.marker([44.8105, 20.4660]).addTo(mapa)
       .bindPopup('<b>START</b><br>Bulevar kralja Aleksandra (kod Crkve Sv. Marka)');
