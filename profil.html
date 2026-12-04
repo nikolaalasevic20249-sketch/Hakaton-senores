@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moj Profil - BG Maraton</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+  <header>
+    <nav>
+      <a href="igrica.html" class="logo">BG MARATON</a>
+      <ul>
+        <li><a href="igrica.html">Igrica</a></li>
+        <li><a href="info.html">Info</a></li>
+        <li><a href="about.html">O nama</a></li>
+        <li id="nav-nalog"><a href="ulogujse.html">Uloguj se</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Profil takmičara</h1>
+    <p>Tvoji lični podaci, statistika i najbolji rezultati u igrici.</p>
+  </section>
+
+  <main class="glavni-sadrzaj">
+    <div class="kartica">
+      <h2 id="profil-ime">Učitavanje...</h2>
+      <p><strong>Email adresa:</strong> <span id="profil-email">-</span></p>
+      <p><strong>Status:</strong> Registrovani učesnik Beogradskog maratona</p>
+
+      <hr class="profil-linija">
+
+      <h3>Statistika igrice</h3>
+      <div class="statistika-kutija">
+        <div class="stat-kartica">
+          <span id="profil-highscore" class="stat-broj">0</span>
+          <small class="stat-oznaka">Najbolji rezultat (Highscore)</small>
+        </div>
+
+        <div class="stat-kartica tamna">
+          <span id="profil-trke" class="stat-broj">0</span>
+          <small class="stat-oznaka">Odigranih trka</small>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      const ulogovani = localStorage.getItem('ulogovaniKorisnik');
+
+      if (!ulogovani) {
+        window.location.href = 'ulogujse.html';
+        return;
+      }
+
+      const sviNalozi = JSON.parse(localStorage.getItem('sviNalozi')) || [];
+      const mojNalog = sviNalozi.find(n => n.ime === ulogovani);
+
+      document.getElementById('profil-ime').innerText = 'Takmičar: ' + ulogovani;
+
+      if (mojNalog) {
+        document.getElementById('profil-email').innerText = mojNalog.email;
+        document.getElementById('profil-highscore').innerText = mojNalog.highscore || 0;
+        document.getElementById('profil-trke').innerText = mojNalog.odigranoTrka || 0;
+      }
+    });
+  </script>
+
+</body>
+</html>
