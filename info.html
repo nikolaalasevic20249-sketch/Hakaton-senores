@@ -36,6 +36,29 @@
 
       <!-- Okvir za mapu -->
       <div id="mapa-maraton" style="height: 450px; width: 100%; border-radius: 8px; margin-top: 20px; border: 1px solid #cbd5e1;"></div>
+
+      <!-- Odbrojavanje do sledećeg maratona -->
+      <div class="odbrojavanje-kutija">
+        <h3>Sledeći Beogradski maraton počinje za:</h3>
+        <div class="vreme-prikaz">
+          <div class="vreme-blok">
+            <span id="dani">00</span>
+            <small>Dana</small>
+          </div>
+          <div class="vreme-blok">
+            <span id="sati">00</span>
+            <small>Sati</small>
+          </div>
+          <div class="vreme-blok">
+            <span id="minuti">00</span>
+            <small>Minuta</small>
+          </div>
+          <div class="vreme-blok">
+            <span id="sekunde">00</span>
+            <small>Sekundi</small>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -43,13 +66,13 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
   <script>
+    // 1. MAPA I RUTA PO ULICAMA
     const mapa = L.map('mapa-maraton').setView([44.8125, 20.4500], 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap'
     }).addTo(mapa);
 
-    // Ključne tačke koje se automatski spajaju po pravim ulicama i mostovima
     const kontrolneTacke = [
       L.latLng(44.8105, 20.4660), // 1. Start: Bulevar kralja Aleksandra
       L.latLng(44.8058, 20.4765), // 2. Vukov spomenik
@@ -58,26 +81,24 @@
       L.latLng(44.8150, 20.4535), // 5. Ulaz na Brankov most (stari deo)
       L.latLng(44.8147, 20.4455), // 6. Izlaz sa Brankovog mosta (Novi Beograd)
       L.latLng(44.8195, 20.4215), // 7. Bulevar Mihajla Pupina
-      L.latLng(44.8085, 20.4280), // 8. Bulevar Milutina Milankovića / Novi Beograd
+      L.latLng(44.8085, 20.4280), // 8. Novi Beograd
       L.latLng(44.8147, 20.4455), // 9. Povratak na Brankov most
       L.latLng(44.8150, 20.4535), // 10. Prelazak u stari deo grada
       L.latLng(44.8142, 20.4606)  // 11. Cilj: Terazije
     ];
 
-    // Crtanje rute isključivo po putevima
     L.Routing.control({
       waypoints: kontrolneTacke,
       lineOptions: {
         styles: [{ color: '#163a5f', weight: 5, opacity: 0.9 }]
       },
-      createMarker: function() { return null; }, // Sakriva podrazumevane pinove za svaku tačku
+      createMarker: function() { return null; },
       addWaypoints: false,
       draggableWaypoints: false,
       fitSelectedRoutes: true,
-      show: false // Sakriva tekstualna uputstva "Skreni levo/desno" sa strane
+      show: false
     }).addTo(mapa);
 
-    // Naši prilagođeni markeri za Start, ključne tačke i Cilj
     L.marker([44.8105, 20.4660]).addTo(mapa)
       .bindPopup('<b>START</b><br>Bulevar kralja Aleksandra (kod Crkve Sv. Marka)');
 
@@ -89,6 +110,30 @@
 
     L.marker([44.8142, 20.4606]).addTo(mapa)
       .bindPopup('<b>CILJ</b><br>Terazije (kod Hotela Moskva)');
+
+    // 2. ODBROJAVANJE DO MARATONA
+    const datumMaratona = new Date("April 18, 2027 08:00:00").getTime();
+
+    const tajmer = setInterval(function() {
+      const sada = new Date().getTime();
+      const razlika = datumMaratona - sada;
+
+      if (razlika < 0) {
+        clearInterval(tajmer);
+        document.querySelector(".odbrojavanje-kutija").innerHTML = "<h3>Maraton je počeo!</h3>";
+        return;
+      }
+
+      const dani = Math.floor(razlika / (1000 * 60 * 60 * 24));
+      const sati = Math.floor((razlika % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minuti = Math.floor((razlika % (1000 * 60 * 60)) / (1000 * 60));
+      const sekunde = Math.floor((razlika % (1000 * 60)) / 1000);
+
+      document.getElementById("dani").innerText = dani;
+      document.getElementById("sati").innerText = sati < 10 ? "0" + sati : sati;
+      document.getElementById("minuti").innerText = minuti < 10 ? "0" + minuti : minuti;
+      document.getElementById("sekunde").innerText = sekunde < 10 ? "0" + sekunde : sekunde;
+    }, 1000);
   </script>
 
 </body>

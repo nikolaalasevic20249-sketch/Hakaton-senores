@@ -183,3 +183,44 @@ nav ul li a:hover {
 .prebacivanje-tekst a:hover {
   text-decoration: underline;
 }
+/* --- ODBROJAVANJE DO MARATONA --- */
+.odbrojavanje-kutija {
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.odbrojavanje-kutija h3 {
+  color: #0f2942;
+  margin-bottom: 18px;
+  font-size: 20px;
+}
+
+.vreme-prikaz {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.vreme-blok {
+  background-color: #163a5f;
+  color: #ffffff;
+  padding: 15px 20px;
+  border-radius: 8px;
+  min-width: 85px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.vreme-blok span {
+  display: block;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.vreme-blok small {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
