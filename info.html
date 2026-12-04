@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Info - BG Maraton</title>
   <link rel="stylesheet" href="pages.css">
+  <!-- Leaflet i Leaflet Routing Machine CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
 </head>
 <body>
 
@@ -29,8 +32,64 @@
     <div class="kartica">
       <h2>Trase i discipline</h2>
       <p>Pored glavne maratonske trke (42,2 km), učesnici se takmiče u polumaratonu (21,1 km), trci na 10 km, kao i u Trci zadovoljstva.</p>
+      <p>Ispod možeš pogledati interaktivnu mapu sa glavnim tačkama trase kroz Beograd (klikni na markere za detalje):</p>
+
+      <!-- Okvir za mapu -->
+      <div id="mapa-maraton" style="height: 450px; width: 100%; border-radius: 8px; margin-top: 20px; border: 1px solid #cbd5e1;"></div>
     </div>
   </main>
+
+  <!-- Leaflet i Routing Machine skripte -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+  <script>
+    const mapa = L.map('mapa-maraton').setView([44.8125, 20.4500], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(mapa);
+
+    // Ključne tačke koje se automatski spajaju po pravim ulicama i mostovima
+    const kontrolneTacke = [
+      L.latLng(44.8105, 20.4660), // 1. Start: Bulevar kralja Aleksandra
+      L.latLng(44.8058, 20.4765), // 2. Vukov spomenik
+      L.latLng(44.8024, 20.4663), // 3. Trg Slavija
+      L.latLng(44.8065, 20.4585), // 4. Nemanjina
+      L.latLng(44.8150, 20.4535), // 5. Ulaz na Brankov most (stari deo)
+      L.latLng(44.8147, 20.4455), // 6. Izlaz sa Brankovog mosta (Novi Beograd)
+      L.latLng(44.8195, 20.4215), // 7. Bulevar Mihajla Pupina
+      L.latLng(44.8085, 20.4280), // 8. Bulevar Milutina Milankovića / Novi Beograd
+      L.latLng(44.8147, 20.4455), // 9. Povratak na Brankov most
+      L.latLng(44.8150, 20.4535), // 10. Prelazak u stari deo grada
+      L.latLng(44.8142, 20.4606)  // 11. Cilj: Terazije
+    ];
+
+    // Crtanje rute isključivo po putevima
+    L.Routing.control({
+      waypoints: kontrolneTacke,
+      lineOptions: {
+        styles: [{ color: '#163a5f', weight: 5, opacity: 0.9 }]
+      },
+      createMarker: function() { return null; }, // Sakriva podrazumevane pinove za svaku tačku
+      addWaypoints: false,
+      draggableWaypoints: false,
+      fitSelectedRoutes: true,
+      show: false // Sakriva tekstualna uputstva "Skreni levo/desno" sa strane
+    }).addTo(mapa);
+
+    // Naši prilagođeni markeri za Start, ključne tačke i Cilj
+    L.marker([44.8105, 20.4660]).addTo(mapa)
+      .bindPopup('<b>START</b><br>Bulevar kralja Aleksandra (kod Crkve Sv. Marka)');
+
+    L.marker([44.8024, 20.4663]).addTo(mapa)
+      .bindPopup('<b>Trg Slavija</b><br>Okrepna stanica');
+
+    L.marker([44.8195, 20.4215]).addTo(mapa)
+      .bindPopup('<b>Novi Beograd</b><br>Bulevar Mihajla Pupina');
+
+    L.marker([44.8142, 20.4606]).addTo(mapa)
+      .bindPopup('<b>CILJ</b><br>Terazije (kod Hotela Moskva)');
+  </script>
 
 </body>
 </html>
