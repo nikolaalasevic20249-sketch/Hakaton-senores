@@ -167,3 +167,19 @@ nav ul li a:hover {
 .dugme-prijava:hover {
   background-color: #0b2239;
 }
+.prebacivanje-tekst {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #334155;
+}
+
+.prebacivanje-tekst a {
+  color: #163a5f;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.prebacivanje-tekst a:hover {
+  text-decoration: underline;
+}
