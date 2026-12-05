@@ -14,7 +14,7 @@
       <a href="igrica.html" class="logo">BG MARATON</a>
       <ul>
         <li><a href="igrica.html">Igrica</a></li>
-        <li><a href="info.html">Info</a></li>
+        <li><a href="info.html" class="active">Info</a></li>
         <li><a href="about.html">O nama</a></li>
         <li id="nav-nalog"><a href="ulogujse.html">Uloguj se</a></li>
       </ul>
@@ -34,32 +34,70 @@
 
       <div id="mapa-maraton" style="height: 450px; width: 100%; border-radius: 8px; margin-top: 20px; border: 1px solid #cbd5e1;"></div>
 
-      <div class="odbrojavanje-kutija">
-        <h3>Sledeći Beogradski maraton počinje za:</h3>
-        <div class="vreme-prikaz">
-          <div class="vreme-blok">
-            <span id="dani">00</span>
-            <small>Dana</small>
+      <!-- 8-BIT STADIONSKI SAT ZA ODBROJAVANJE -->
+      <div class="race-gantry">
+        <div class="gantry-checker"></div>
+
+        <div class="gantry-top-bar">
+          <span class="live-badge"><i class="led-dot"></i> UŽIVO DO STARTA</span>
+          <span class="race-edition">BEOGRADSKI MARATON • 08:00H</span>
+        </div>
+
+        <div class="scoreboard-screen">
+          <div class="time-unit">
+            <div class="digit-box" data-ghost="888">
+              <span id="cd-dani">000</span>
+            </div>
+            <span class="unit-label">DANA</span>
           </div>
-          <div class="vreme-blok">
-            <span id="sati">00</span>
-            <small>Sati</small>
+
+          <div class="blink-colon">:</div>
+
+          <div class="time-unit">
+            <div class="digit-box" data-ghost="88">
+              <span id="cd-sati">00</span>
+            </div>
+            <span class="unit-label">SATI</span>
           </div>
-          <div class="vreme-blok">
-            <span id="minuti">00</span>
-            <small>Minuta</small>
+
+          <div class="blink-colon">:</div>
+
+          <div class="time-unit">
+            <div class="digit-box" data-ghost="88">
+              <span id="cd-minuti">00</span>
+            </div>
+            <span class="unit-label">MINUTA</span>
           </div>
-          <div class="vreme-blok">
-            <span id="sekunde">00</span>
-            <small>Sekundi</small>
+
+          <div class="blink-colon">:</div>
+
+          <div class="time-unit">
+            <div class="digit-box sec-box" data-ghost="88">
+              <span id="cd-sekunde">00</span>
+            </div>
+            <span class="unit-label">SEKUNDI</span>
           </div>
         </div>
+
+        <div class="gantry-footer">
+          <div class="progress-info">
+            <span>PRIPREME U TOKU</span>
+            <span id="cd-status">START USKORO</span>
+          </div>
+          <div class="pixel-progress-track">
+            <div id="cd-progress-fill" class="pixel-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="gantry-checker"></div>
       </div>
     </div>
   </main>
 
   <script src="auth.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- SKRIPTA ZA MAPU -->
   <script>
     const mapa = L.map('mapa-maraton').setView([44.8125, 20.4480], 13);
 
@@ -109,29 +147,55 @@
 
     L.marker([44.8142, 20.4606]).addTo(mapa)
       .bindPopup('<b>CILJ</b><br>Terazije (kod Hotela Moskva)');
+  </script>
 
-    const datumMaratona = new Date("April 18, 2027 08:00:00").getTime();
+  <!-- SKRIPTA ZA 8-BIT SAT -->
+  <script>
+    const DATUM_MARATONA = new Date('2027-04-18T08:00:00').getTime();
+    const POCETAK_PRIPREMA = new Date('2026-04-19T08:00:00').getTime();
 
-    const tajmer = setInterval(function() {
-      const sada = new Date().getTime();
-      const razlika = datumMaratona - sada;
+    function osveziMaratonSat() {
+      const sada = Date.now();
+      const razlika = DATUM_MARATONA - sada;
 
-      if (razlika < 0) {
-        clearInterval(tajmer);
-        document.querySelector(".odbrojavanje-kutija").innerHTML = "<h3>Maraton je počeo!</h3>";
+      const daniEl = document.getElementById('cd-dani');
+      const satiEl = document.getElementById('cd-sati');
+      const minutiEl = document.getElementById('cd-minuti');
+      const sekundeEl = document.getElementById('cd-sekunde');
+      const statusEl = document.getElementById('cd-status');
+      const fillEl = document.getElementById('cd-progress-fill');
+
+      if (!daniEl) return;
+
+      if (razlika <= 0) {
+        daniEl.textContent = '000';
+        satiEl.textContent = '00';
+        minutiEl.textContent = '00';
+        sekundeEl.textContent = '00';
+        statusEl.textContent = 'TRKA JE POČELA!';
+        fillEl.style.width = '100%';
         return;
       }
 
       const dani = Math.floor(razlika / (1000 * 60 * 60 * 24));
-      const sati = Math.floor((razlika % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minuti = Math.floor((razlika % (1000 * 60 * 60)) / (1000 * 60));
-      const sekunde = Math.floor((razlika % (1000 * 60)) / 1000);
+      const sati = Math.floor((razlika / (1000 * 60 * 60)) % 24);
+      const minuti = Math.floor((razlika / 1000 / 60) % 60);
+      const sekunde = Math.floor((razlika / 1000) % 60);
 
-      document.getElementById("dani").innerText = dani;
-      document.getElementById("sati").innerText = sati < 10 ? "0" + sati : sati;
-      document.getElementById("minuti").innerText = minuti < 10 ? "0" + minuti : minuti;
-      document.getElementById("sekunde").innerText = sekunde < 10 ? "0" + sekunde : sekunde;
-    }, 1000);
+      daniEl.textContent = String(dani).padStart(3, '0');
+      satiEl.textContent = String(sati).padStart(2, '0');
+      minutiEl.textContent = String(minuti).padStart(2, '0');
+      sekundeEl.textContent = String(sekunde).padStart(2, '0');
+
+      const ukupno = DATUM_MARATONA - POCETAK_PRIPREMA;
+      const proteklo = sada - POCETAK_PRIPREMA;
+      const procenat = Math.min(100, Math.max(5, Math.round((proteklo / ukupno) * 100)));
+      fillEl.style.width = procenat + '%';
+      statusEl.textContent = `JOŠ ${dani} DANA (${procenat}%)`;
+    }
+
+    osveziMaratonSat();
+    setInterval(osveziMaratonSat, 1000);
   </script>
 
 </body>
