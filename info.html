@@ -6,6 +6,68 @@
   <title>Info - BG Maraton</title>
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    /* Tanji, uži i čitljiviji retro font za sve naslove na stranici */
+    h1, h2, h3, .osnovno-box h2, .savet-kartica h3 {
+      font-family: 'VT323', monospace !important;
+      font-weight: 400 !important;
+      letter-spacing: 0.5px !important;
+      line-height: 1.2 !important;
+    }
+    h1 {
+      font-size: 38px !important;
+    }
+    h2, .osnovno-box h2 {
+      font-size: 28px !important;
+    }
+    .savet-kartica h3 {
+      font-size: 24px !important;
+      color: var(--neon-yellow);
+      margin-top: 0;
+      margin-bottom: 12px;
+      border-bottom: 2px dashed var(--neon-pink);
+      padding-bottom: 6px;
+    }
+
+    .saveti-mreza {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin: 24px 0 32px 0;
+    }
+    .savet-kartica {
+      background-color: #0a0714;
+      border: 3px solid var(--neon-cyan);
+      box-shadow: 4px 4px 0px var(--neon-pink);
+      padding: 18px;
+    }
+    .savet-kartica ul, .osnovno-lista {
+      padding-left: 20px;
+      margin: 0;
+    }
+    .savet-kartica li, .osnovno-lista li {
+      margin-bottom: 8px;
+    }
+    .osnovno-box {
+      background-color: #0a0714;
+      border: 3px solid var(--neon-green);
+      box-shadow: 5px 5px 0px #000;
+      padding: 18px 22px;
+      margin: 20px 0;
+    }
+    .osnovno-box h2 {
+      color: var(--neon-green) !important;
+      margin-top: 0;
+    }
+    .osnovno-lista strong {
+      color: var(--neon-yellow);
+      font-weight: normal;
+    }
+    .osnovno-lista a {
+      color: var(--neon-cyan);
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
 
@@ -23,81 +85,111 @@
 
   <section class="hero">
     <h1>Informacije o trci</h1>
-    <p>Sve što treba da znaš o stazi, pravilima i prijavama za takmičare.</p>
+    <h2 style="margin-top: 16px;">O Beogradskom maratonu</h2>
+    <p>Beogradski maraton je najveća trkačka manifestacija u Srbiji, a održava se još od 1988. godine. Sledeće izdanje je jubilarno, 40. po redu, i uz njega će Beograd biti domaćin Evropskog prvenstva u trčanju na 10, 21 i 42 kilometra.</p>
+
+    <div class="osnovno-box">
+      <h2>Osnovne informacije</h2>
+      <ul class="osnovno-lista">
+        <li><strong>Datum:</strong> 17. i 18. aprila 2027. godine</li>
+        <li><strong>Mesto:</strong> Beograd</li>
+        <li><strong>Trke i satnica:</strong> 10 km u subotu u 18:00, polumaraton u subotu u 9:00, maraton (42,195 km) u nedelju u 8:00</li>
+        <li><strong>Starosni uslovi:</strong> 10 km od 14 godina, polumaraton od 16, maraton od 18</li>
+        <li><strong>Očekivani broj učesnika:</strong> više od 25.000</li>
+        <li><strong>Prijave:</strong> <a href="https://erch2027.com" target="_blank" rel="noopener">erch2027.com</a></li>
+      </ul>
+    </div>
+
+    <p>Maraton je za svakoga, od iskusnih takmičara do onih koji trče samo da bi stigli do cilja i uživali u danu. Ako ti je ovo prvi put, polumaraton ili 10 km su odličan početak.</p>
   </section>
 
   <main class="glavni-sadrzaj">
     <div class="kartica">
-      <h2>Trase i discipline</h2>
-      <p>Pored glavne maratonske trke (42,2 km), učesnici se takmiče u polumaratonu (21,1 km), trci na 10 km, kao i u Trci zadovoljstva.</p>
+      <h2>Saveti za trkače</h2>
+
+      <div class="saveti-mreza">
+        <div class="savet-kartica">
+          <h3>Priprema</h3>
+          <ul>
+            <li>Počni sa treninzima najmanje 12 do 16 nedelja pre trke, a za maraton i duže.</li>
+            <li>Dužinu trčanja povećavaj postepeno, najviše 10% nedeljno.</li>
+            <li>Najduži trening (30 do 32 km) odradi 2 do 3 nedelje pre trke, a onda smanji opterećenje.</li>
+            <li>Ne zaboravi na dane odmora, jer se forma gradi tokom oporavka.</li>
+          </ul>
+        </div>
+
+        <div class="savet-kartica">
+          <h3>Ishrana i hidratacija</h3>
+          <ul>
+            <li>Dve do tri večeri pre trke jedi više ugljenih hidrata (testenina, pirinač, krompir).</li>
+            <li>Uveče pred trku jedi ono što si već probao, bez eksperimenata.</li>
+            <li>Doručkuj 2 do 3 sata pre starta, a pij redovno, ali ne preterano.</li>
+            <li>Na stazi koristi osveženja i pij na svakoj stanici, i pre nego što osetiš žeđ.</li>
+          </ul>
+        </div>
+
+        <div class="savet-kartica">
+          <h3>Oprema</h3>
+          <ul>
+            <li>Obuj patike u kojima si već istrčao bar 50 do 100 km.</li>
+            <li>Nosi udobnu odeću koja ne trlja, a ako je hladno ujutru, obuci sloj koji možeš da skineš.</li>
+            <li>Namaži osetljiva mesta (stopala, butine, pazuh) vazelinom kako bi sprečio žuljeve.</li>
+            <li>Ponesi kapu ili naočare za sunce, zavisno od vremena.</li>
+          </ul>
+        </div>
+
+        <div class="savet-kartica">
+          <h3>Dan trke</h3>
+          <ul>
+            <li>Stigni na start dovoljno ranije da stigneš do toaleta i zagrevanja bez žurbe.</li>
+            <li>Počni sporije nego što misliš da možeš, jer ćeš energiju čuvati za drugu polovinu.</li>
+            <li>Ne juri tempo drugih, trči svoju trku.</li>
+            <li>Podeli trku u delove i mentalno ih odbrojavaj, lakše je nego razmišljati o svih 42 km.</li>
+          </ul>
+        </div>
+
+        <div class="savet-kartica">
+          <h3>Posle trke</h3>
+          <ul>
+            <li>Lagano hodaj nekoliko minuta nakon cilja i ne sedaj odmah.</li>
+            <li>Pojedi nešto i popij tečnost u prvih sat vremena.</li>
+            <li>Sledećih dana odmaraj, a laganu šetnju ili plivanje uvedi tek kad mišići to dozvole.</li>
+            <li>Čestitaj sebi, ovo je veliko dostignuće.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>Trasa maratona</h2>
       <p>Ispod možeš pogledati interaktivnu mapu sa glavnim tačkama trase kroz Beograd (klikni na markere za detalje):</p>
 
-      <div id="mapa-maraton" style="height: 450px; width: 100%; border-radius: 8px; margin-top: 20px; border: 1px solid #cbd5e1;"></div>
+      <div id="mapa-maraton" style="height: 450px; width: 100%; margin-top: 20px; border: 4px solid var(--neon-cyan); box-shadow: 6px 6px 0px var(--neon-pink);"></div>
 
-      <!-- 8-BIT STADIONSKI SAT ZA ODBROJAVANJE -->
-      <div class="race-gantry">
-        <div class="gantry-checker"></div>
-
-        <div class="gantry-top-bar">
-          <span class="live-badge"><i class="led-dot"></i> UŽIVO DO STARTA</span>
-          <span class="race-edition">BEOGRADSKI MARATON • 08:00H</span>
-        </div>
-
-        <div class="scoreboard-screen">
-          <div class="time-unit">
-            <div class="digit-box" data-ghost="888">
-              <span id="cd-dani">000</span>
-            </div>
-            <span class="unit-label">DANA</span>
+      <div class="odbrojavanje-kutija" style="text-align: center; margin-top: 32px;">
+        <h3 style="font-size: 26px !important;">Sledeći Beogradski maraton počinje za:</h3>
+        <div class="countdown-container">
+          <div class="time-box">
+            <span id="dani">00</span>
+            <small>Dana</small>
           </div>
-
-          <div class="blink-colon">:</div>
-
-          <div class="time-unit">
-            <div class="digit-box" data-ghost="88">
-              <span id="cd-sati">00</span>
-            </div>
-            <span class="unit-label">SATI</span>
+          <div class="time-box">
+            <span id="sati">00</span>
+            <small>Sati</small>
           </div>
-
-          <div class="blink-colon">:</div>
-
-          <div class="time-unit">
-            <div class="digit-box" data-ghost="88">
-              <span id="cd-minuti">00</span>
-            </div>
-            <span class="unit-label">MINUTA</span>
+          <div class="time-box">
+            <span id="minuti">00</span>
+            <small>Minuta</small>
           </div>
-
-          <div class="blink-colon">:</div>
-
-          <div class="time-unit">
-            <div class="digit-box sec-box" data-ghost="88">
-              <span id="cd-sekunde">00</span>
-            </div>
-            <span class="unit-label">SEKUNDI</span>
+          <div class="time-box">
+            <span id="sekunde">00</span>
+            <small>Sekundi</small>
           </div>
         </div>
-
-        <div class="gantry-footer">
-          <div class="progress-info">
-            <span>PRIPREME U TOKU</span>
-            <span id="cd-status">START USKORO</span>
-          </div>
-          <div class="pixel-progress-track">
-            <div id="cd-progress-fill" class="pixel-progress-fill"></div>
-          </div>
-        </div>
-
-        <div class="gantry-checker"></div>
       </div>
     </div>
   </main>
 
   <script src="auth.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- SKRIPTA ZA MAPU -->
   <script>
     const mapa = L.map('mapa-maraton').setView([44.8125, 20.4480], 13);
 
@@ -128,10 +220,16 @@
       [44.8142, 20.4606]  // Cilj: Terazije
     ];
 
-    const linijaTrase = L.polyline(trasaMaratona, {
-      color: '#163a5f',
-      weight: 5,
+    L.polyline(trasaMaratona, {
+      color: '#0a0714',
+      weight: 9,
       opacity: 0.9
+    }).addTo(mapa);
+
+    const linijaTrase = L.polyline(trasaMaratona, {
+      color: '#e60026',
+      weight: 5,
+      opacity: 1
     }).addTo(mapa);
 
     mapa.fitBounds(linijaTrase.getBounds());
@@ -147,55 +245,29 @@
 
     L.marker([44.8142, 20.4606]).addTo(mapa)
       .bindPopup('<b>CILJ</b><br>Terazije (kod Hotela Moskva)');
-  </script>
 
-  <!-- SKRIPTA ZA 8-BIT SAT -->
-  <script>
-    const DATUM_MARATONA = new Date('2027-04-18T08:00:00').getTime();
-    const POCETAK_PRIPREMA = new Date('2026-04-19T08:00:00').getTime();
+    const datumMaratona = new Date("April 18, 2027 08:00:00").getTime();
 
-    function osveziMaratonSat() {
-      const sada = Date.now();
-      const razlika = DATUM_MARATONA - sada;
+    const tajmer = setInterval(function() {
+      const sada = new Date().getTime();
+      const razlika = datumMaratona - sada;
 
-      const daniEl = document.getElementById('cd-dani');
-      const satiEl = document.getElementById('cd-sati');
-      const minutiEl = document.getElementById('cd-minuti');
-      const sekundeEl = document.getElementById('cd-sekunde');
-      const statusEl = document.getElementById('cd-status');
-      const fillEl = document.getElementById('cd-progress-fill');
-
-      if (!daniEl) return;
-
-      if (razlika <= 0) {
-        daniEl.textContent = '000';
-        satiEl.textContent = '00';
-        minutiEl.textContent = '00';
-        sekundeEl.textContent = '00';
-        statusEl.textContent = 'TRKA JE POČELA!';
-        fillEl.style.width = '100%';
+      if (razlika < 0) {
+        clearInterval(tajmer);
+        document.querySelector(".odbrojavanje-kutija").innerHTML = "<h3>Maraton je počeo!</h3>";
         return;
       }
 
       const dani = Math.floor(razlika / (1000 * 60 * 60 * 24));
-      const sati = Math.floor((razlika / (1000 * 60 * 60)) % 24);
-      const minuti = Math.floor((razlika / 1000 / 60) % 60);
-      const sekunde = Math.floor((razlika / 1000) % 60);
+      const sati = Math.floor((razlika % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minuti = Math.floor((razlika % (1000 * 60 * 60)) / (1000 * 60));
+      const sekunde = Math.floor((razlika % (1000 * 60)) / 1000);
 
-      daniEl.textContent = String(dani).padStart(3, '0');
-      satiEl.textContent = String(sati).padStart(2, '0');
-      minutiEl.textContent = String(minuti).padStart(2, '0');
-      sekundeEl.textContent = String(sekunde).padStart(2, '0');
-
-      const ukupno = DATUM_MARATONA - POCETAK_PRIPREMA;
-      const proteklo = sada - POCETAK_PRIPREMA;
-      const procenat = Math.min(100, Math.max(5, Math.round((proteklo / ukupno) * 100)));
-      fillEl.style.width = procenat + '%';
-      statusEl.textContent = `JOŠ ${dani} DANA (${procenat}%)`;
-    }
-
-    osveziMaratonSat();
-    setInterval(osveziMaratonSat, 1000);
+      document.getElementById("dani").innerText = dani;
+      document.getElementById("sati").innerText = sati < 10 ? "0" + sati : sati;
+      document.getElementById("minuti").innerText = minuti < 10 ? "0" + minuti : minuti;
+      document.getElementById("sekunde").innerText = sekunde < 10 ? "0" + sekunde : sekunde;
+    }, 1000);
   </script>
 
 </body>
