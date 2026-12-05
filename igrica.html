@@ -71,7 +71,7 @@
       border: 4px solid var(--border-pixel);
       box-shadow: 6px 6px 0px #000;
       padding: 24px 30px;
-      max-width: 480px;
+      max-width: 500px;
       width: 90%;
       text-align: center;
     }
@@ -82,12 +82,39 @@
       font-size: 18px;
     }
 
-    .procenat-veliki {
+    /* Centrirana žuto-crvena ocena + sporedni procenat sa strane */
+    .ocena-okvir {
+      position: relative;
+      display: inline-block;
+      margin: 14px 0 12px 0;
+    }
+
+    .ocena-velika {
       font-family: 'Press Start 2P', cursive;
-      font-size: 40px;
-      color: var(--neon-green);
-      text-shadow: 4px 4px 0px #000;
-      margin: 16px 0 8px 0;
+      font-size: 54px;
+      line-height: 1;
+      color: var(--neon-yellow);
+      text-shadow: 4px 4px 0px #dc2626;
+      display: inline-block;
+    }
+
+    .procenat-mali {
+      position: absolute;
+      bottom: 4px;
+      left: 100%;
+      margin-left: 10px;
+      white-space: nowrap;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 11px;
+      color: #94a3b8;
+      text-shadow: 2px 2px 0px #000;
+    }
+
+    .ocena-citat {
+      margin: 6px 0 0 0;
+      color: #f8fafc;
+      font-size: 22px;
+      font-style: italic;
     }
 
     .end-dugmad {
@@ -148,6 +175,27 @@
       fill: currentColor;
       flex-shrink: 0;
     }
+    .leaderboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .leaderboard-header h2 {
+      margin: 0;
+    }
+
+    .leaderboard-kontrole {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #leaderboard-sekcija.minimiziran #leaderboard-lista {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -176,9 +224,8 @@
           <!-- POČETNI EKRAN -->
           <div id="start-overlay" class="game-overlay">
             <div class="overlay-box">
-              <h2>SPREMAN ZA START?</h2>
-              <p style="margin-bottom: 20px;">Trka kreće u 08:00 sa startne linije. Pogađaj tastere na vreme!</p>
-              <button type="button" class="btn-glavni" onclick="pokreniIgricu()">POKRENI TRKU</button>
+              <h2 style="margin-bottom: 22px;">KREĆE MARATON</h2>
+              <button type="button" class="btn-glavni" onclick="pokreniIgricu()">KRENI</button>
             </div>
           </div>
 
@@ -186,8 +233,13 @@
           <div id="gameover-overlay" class="game-overlay hidden">
             <div class="overlay-box">
               <h2>TRKA ZAVRŠENA!</h2>
-              <div id="kraj-procenat" class="procenat-veliki">0%</div>
-              <p id="kraj-detalji" style="margin: 0; color: #cbd5e1;">Pogođenih skill-checkova</p>
+
+              <div class="ocena-okvir">
+                <span id="kraj-ocena" class="ocena-velika">5+</span>
+                <span id="kraj-procenat" class="procenat-mali">100%</span>
+              </div>
+
+              <p id="kraj-citat" class="ocena-citat">"Perfektno, jednostavno perfektno."</p>
 
               <div class="end-dugmad">
                 <button type="button" class="btn-mali" onclick="pokreniIgricu()">POKUŠAJ PONOVO</button>
@@ -202,8 +254,8 @@
           <div id="controls-overlay" class="game-overlay hidden">
             <div class="overlay-box">
               <h2>KAKO SE IGRA</h2>
-              <p>Na ekranu će se pojavljivati tasteri <strong>W, A, S, D</strong> sa okvirom koji se sužava ka ivicama dugmeta.</p>
-              <p>Pritisni odgovarajuće slovo na tastaturi tačno kada okvir stigne do ivice dugmeta. <strong>Pokušaj da dobiješ što više pogođenih!</strong></p>
+              <p>Na traci na dnu ekrana zdesna nalevo dolaze tasteri <strong>W, A, S, D</strong> sa obojenim okvirom.</p>
+              <p>Pritisni odgovarajuće slovo kada taster pređe preko <strong>crvene linije</strong>: zeleno = 100%, žuto = 60%, sivo = 30%. <strong>Pokušaj da dobiješ što više pogođenih!</strong></p>
               <button type="button" class="btn-mali" style="margin-top: 12px;" onclick="zatvoriKontrole()">ZATVORI</button>
             </div>
           </div>
@@ -222,8 +274,23 @@
     </section>
 
     <!-- SEKCIJA ZA LEADERBOARD -->
+    <!-- SEKCIJA ZA LEADERBOARD -->
     <section id="leaderboard-sekcija">
-      <h2>TOP 10 IGRAČA (LEADERBOARD)</h2>
+      <div class="leaderboard-header">
+        <h2>TOP 10 IGRAČA (LEADERBOARD)</h2>
+        <div class="leaderboard-kontrole">
+          <button type="button" class="taskbar-btn" onclick="osveziLeaderboard()" title="Osveži rezultate">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+            OSVEŽI
+          </button>
+          <button type="button" id="btn-minimiziraj-lb" class="taskbar-btn" onclick="toggleLeaderboard()" title="Minimiziraj / Prikaži">
+            —
+          </button>
+        </div>
+      </div>
+
       <ol id="leaderboard-lista">
         <li>Učitavanje rezultata...</li>
       </ol>
@@ -332,16 +399,51 @@
       ucitajLeaderboard();
       return true;
     }
+    async function osveziLeaderboard() {
+      const lista = document.getElementById('leaderboard-lista');
+      const btn = document.querySelector('#leaderboard-sekcija .taskbar-btn');
+      lista.style.opacity = '0.5';
+      if (btn) btn.disabled = true;
+
+      await ucitajLeaderboard();
+
+      lista.style.opacity = '1';
+      if (btn) btn.disabled = false;
+    }
+
+    function toggleLeaderboard() {
+      const sekcija = document.getElementById('leaderboard-sekcija');
+      const btn = document.getElementById('btn-minimiziraj-lb');
+      const jeMinimiziran = sekcija.classList.toggle('minimiziran');
+      btn.textContent = jeMinimiziran ? '+' : '—';
+    }
 
     // =======================================================
-    // 2. OVERLAY KONTROLE
+    // 2. OVERLAY KONTROLE I OCENE
     // =======================================================
     const startOverlay = document.getElementById('start-overlay');
     const gameoverOverlay = document.getElementById('gameover-overlay');
     const controlsOverlay = document.getElementById('controls-overlay');
+    const krajOcenaEl = document.getElementById('kraj-ocena');
     const krajProcenatEl = document.getElementById('kraj-procenat');
-    const krajDetaljiEl = document.getElementById('kraj-detalji');
+    const krajCitatEl = document.getElementById('kraj-citat');
     const btnLeaderboardAkcija = document.getElementById('btn-leaderboard-akcija');
+
+    function izracunajOcenu(procenat) {
+      if (procenat === 100) {
+        return { ocena: '5+', citat: '"Perfektno, jednostavno perfektno."' };
+      } else if (procenat >= 85) {
+        return { ocena: '5', citat: '"Pravi maratonac! Odličan ritam."' };
+      } else if (procenat >= 70) {
+        return { ocena: '4', citat: '"Vrlo dobro, malo fali do vrha!"' };
+      } else if (procenat >= 50) {
+        return { ocena: '3', citat: '"Solidno, ali može to još brže."' };
+      } else if (procenat >= 30) {
+        return { ocena: '2', citat: '"Jedva si prešao liniju, vežbaj reflekse!"' };
+      } else {
+        return { ocena: '1', citat: '"Pao si na startu, pokušaj ponovo!"' };
+      }
+    }
 
     function otvoriKontrole() {
       controlsOverlay.classList.remove('hidden');
@@ -369,23 +471,26 @@
     }
 
     // =======================================================
-    // 3. 32-BIT PIXEL ART POZADINA BEOGRADA (480x270)
+    // 3. 32-BIT PIXEL ART POZADINA BEOGRADA + CONVEYOR BELT
     // =======================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
-    const W = canvas.width;
-    const H = canvas.height;
-    const SIDEWALK_Y = 190;
-    const ROAD_TOP = 205;
-    const RUNNER_FOOT_Y = 242;
+    const W = canvas.width;        // 480
+    const H = canvas.height;       // 270
+    const SIDEWALK_Y = 164;
+    const ROAD_TOP = 176;
+    const RUNNER_FOOT_Y = 208;
+    const BELT_TOP = 222;
+    const BELT_H = H - BELT_TOP;   // 48
+    const HIT_LINE_X = 92;
 
     let isRunning = false;
     let animationId = null;
     let lastTime = 0;
 
-    let hits = 0;
+    let totalWeight = 0;
     let totalChecks = 0;
     let poslednjiProcenat = 0;
     let timeLeft = 20;
@@ -404,7 +509,7 @@
       return off;
     }
 
-    const cloudsLayer = napraviSloj(480, 100, (octx) => {
+    const cloudsLayer = napraviSloj(480, 90, (octx) => {
       const oblak = (cx, cy) => {
         octx.fillStyle = '#ffffff';
         octx.fillRect(cx + 6, cy, 24, 6);
@@ -413,15 +518,15 @@
         octx.fillStyle = '#dbeafe';
         octx.fillRect(cx + 2, cy + 12, 36, 2);
       };
-      oblak(45, 24);
-      oblak(195, 38);
-      oblak(345, 18);
+      oblak(45, 20);
+      oblak(195, 32);
+      oblak(345, 16);
     });
 
     const farLayer = napraviSloj(480, SIDEWALK_Y, (octx) => {
       const siluete = [
-        [8, 105, 36, '#d9b38c'], [90, 95, 42, '#cfa078'],
-        [235, 102, 46, '#e6c999'], [350, 90, 40, '#d4a373'], [420, 100, 44, '#e0bc89']
+        [8, 86, 36, '#d9b38c'], [90, 76, 42, '#cfa078'],
+        [235, 84, 46, '#e6c999'], [350, 72, 40, '#d4a373'], [420, 82, 44, '#e0bc89']
       ];
       for (const [bx, by, bw, col] of siluete) {
         octx.fillStyle = col;
@@ -434,34 +539,31 @@
         }
       }
 
-      // Geneks kula
       octx.fillStyle = '#94a3b8';
-      octx.fillRect(50, 64, 13, SIDEWALK_Y - 64);
-      octx.fillRect(69, 72, 13, SIDEWALK_Y - 72);
-      octx.fillRect(61, 80, 10, 8);
-      octx.fillRect(53, 52, 7, 12);
+      octx.fillRect(50, 50, 13, SIDEWALK_Y - 50);
+      octx.fillRect(69, 58, 13, SIDEWALK_Y - 58);
+      octx.fillRect(61, 66, 10, 8);
+      octx.fillRect(53, 38, 7, 12);
       octx.fillStyle = '#cbd5e1';
-      octx.fillRect(52, 64, 3, SIDEWALK_Y - 64);
-      octx.fillRect(71, 72, 3, SIDEWALK_Y - 72);
+      octx.fillRect(52, 50, 3, SIDEWALK_Y - 50);
+      octx.fillRect(71, 58, 3, SIDEWALK_Y - 58);
 
-      // Hram Sv. Save
       octx.fillStyle = '#f8fafc';
-      octx.fillRect(145, 114, 56, SIDEWALK_Y - 114);
+      octx.fillRect(145, 96, 56, SIDEWALK_Y - 96);
       octx.fillStyle = '#e2e8f0';
-      octx.fillRect(145, 114, 56, 3);
+      octx.fillRect(145, 96, 56, 3);
       octx.fillStyle = '#10b981';
-      octx.fillRect(157, 98, 32, 16);
-      octx.fillRect(162, 93, 22, 5);
+      octx.fillRect(157, 80, 32, 16);
+      octx.fillRect(162, 75, 22, 5);
       octx.fillStyle = '#facc15';
-      octx.fillRect(172, 83, 2, 10);
-      octx.fillRect(170, 86, 6, 2);
+      octx.fillRect(172, 65, 2, 10);
+      octx.fillRect(170, 68, 6, 2);
 
-      // Beograđanka
       octx.fillStyle = '#475569';
-      octx.fillRect(302, 66, 24, SIDEWALK_Y - 66);
+      octx.fillRect(302, 52, 24, SIDEWALK_Y - 52);
       octx.fillStyle = '#64748b';
-      octx.fillRect(304, 66, 4, SIDEWALK_Y - 66);
-      octx.fillRect(313, 52, 2, 14);
+      octx.fillRect(304, 52, 4, SIDEWALK_Y - 52);
+      octx.fillRect(313, 38, 2, 14);
     });
 
     function crtajPixelZgradu(octx, x, y, w, h, wall, shade, trim, roof, hasBalconies) {
@@ -524,42 +626,42 @@
     }
 
     const midLayer = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      crtajPixelZgradu(octx, 0,   80,  56, SIDEWALK_Y - 80,  '#d97742', '#b45309', '#fed7aa', '#9a3412', true);
-      crtajPixelZgradu(octx, 57,  96,  52, SIDEWALK_Y - 96,  '#fef08a', '#eab308', '#ffffff', '#b45309', false);
-      crtajPixelZgradu(octx, 110, 72,  62, SIDEWALK_Y - 72,  '#c2592c', '#9a3412', '#fde68a', '#7c2d12', true);
-      crtajPixelZgradu(octx, 173, 102, 48, SIDEWALK_Y - 102, '#fde047', '#ca8a04', '#fef9c3', '#a16207', false);
-      crtajPixelZgradu(octx, 222, 78,  58, SIDEWALK_Y - 78,  '#e07a38', '#c2410c', '#ffedd5', '#9a3412', true);
-      crtajPixelZgradu(octx, 281, 88,  55, SIDEWALK_Y - 88,  '#f5e6ab', '#d4b86a', '#ffffff', '#854d0e', true);
-      crtajPixelZgradu(octx, 337, 74,  62, SIDEWALK_Y - 74,  '#c85a32', '#9a3412', '#fed7aa', '#7c2d12', false);
-      crtajPixelZgradu(octx, 400, 92,  80, SIDEWALK_Y - 92,  '#fde68a', '#eab308', '#ffffff', '#b45309', true);
+      crtajPixelZgradu(octx, 0,   64, 56, SIDEWALK_Y - 64, '#d97742', '#b45309', '#fed7aa', '#9a3412', true);
+      crtajPixelZgradu(octx, 57,  78, 52, SIDEWALK_Y - 78, '#fef08a', '#eab308', '#ffffff', '#b45309', false);
+      crtajPixelZgradu(octx, 110, 56, 62, SIDEWALK_Y - 56, '#c2592c', '#9a3412', '#fde68a', '#7c2d12', true);
+      crtajPixelZgradu(octx, 173, 84, 48, SIDEWALK_Y - 84, '#fde047', '#ca8a04', '#fef9c3', '#a16207', false);
+      crtajPixelZgradu(octx, 222, 62, 58, SIDEWALK_Y - 62, '#e07a38', '#c2410c', '#ffedd5', '#9a3412', true);
+      crtajPixelZgradu(octx, 281, 72, 55, SIDEWALK_Y - 72, '#f5e6ab', '#d4b86a', '#ffffff', '#854d0e', true);
+      crtajPixelZgradu(octx, 337, 58, 62, SIDEWALK_Y - 58, '#c85a32', '#9a3412', '#fed7aa', '#7c2d12', false);
+      crtajPixelZgradu(octx, 400, 74, 80, SIDEWALK_Y - 74, '#fde68a', '#eab308', '#ffffff', '#b45309', true);
 
       for (const tx of [48, 168, 276, 396]) {
         octx.fillStyle = '#5c2d16';
-        octx.fillRect(tx - 2, SIDEWALK_Y - 28, 4, 28);
+        octx.fillRect(tx - 2, SIDEWALK_Y - 26, 4, 26);
         octx.fillStyle = '#14532d';
-        octx.fillRect(tx - 11, SIDEWALK_Y - 42, 22, 16);
+        octx.fillRect(tx - 11, SIDEWALK_Y - 40, 22, 16);
         octx.fillStyle = '#16a34a';
-        octx.fillRect(tx - 9, SIDEWALK_Y - 46, 18, 14);
+        octx.fillRect(tx - 9, SIDEWALK_Y - 44, 18, 14);
         octx.fillStyle = '#4ade80';
-        octx.fillRect(tx - 6, SIDEWALK_Y - 48, 10, 6);
+        octx.fillRect(tx - 6, SIDEWALK_Y - 46, 10, 6);
       }
 
       const bx = 202;
       octx.fillStyle = '#0284c7';
-      octx.fillRect(bx, SIDEWALK_Y - 40, 48, 4);
+      octx.fillRect(bx, SIDEWALK_Y - 38, 48, 4);
       octx.fillStyle = '#334155';
-      octx.fillRect(bx + 4, SIDEWALK_Y - 36, 2, 36);
-      octx.fillRect(bx + 42, SIDEWALK_Y - 36, 2, 36);
+      octx.fillRect(bx + 4, SIDEWALK_Y - 34, 2, 34);
+      octx.fillRect(bx + 42, SIDEWALK_Y - 34, 2, 34);
       octx.fillStyle = 'rgba(186, 230, 253, 0.65)';
-      octx.fillRect(bx + 6, SIDEWALK_Y - 36, 36, 24);
+      octx.fillRect(bx + 6, SIDEWALK_Y - 34, 36, 22);
       octx.fillStyle = '#dc2626';
       octx.fillRect(bx + 10, SIDEWALK_Y - 12, 28, 4);
       octx.fillStyle = '#334155';
-      octx.fillRect(bx - 8, SIDEWALK_Y - 46, 2, 46);
+      octx.fillRect(bx - 8, SIDEWALK_Y - 44, 2, 44);
       octx.fillStyle = '#facc15';
-      octx.fillRect(bx - 12, SIDEWALK_Y - 54, 10, 9);
+      octx.fillRect(bx - 12, SIDEWALK_Y - 52, 10, 9);
       octx.fillStyle = '#0f172a';
-      octx.fillRect(bx - 10, SIDEWALK_Y - 51, 6, 3);
+      octx.fillRect(bx - 10, SIDEWALK_Y - 49, 6, 3);
     });
 
     function crtajSloj(layer, offset, y) {
@@ -569,58 +671,58 @@
     }
 
     function crtajPozadinu() {
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, 55);
-      ctx.fillStyle = '#60a5fa'; ctx.fillRect(0, 55, W, 45);
-      ctx.fillStyle = '#93c5fd'; ctx.fillRect(0, 100, W, 45);
-      ctx.fillStyle = '#bae6fd'; ctx.fillRect(0, 145, W, 25);
-      ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 170, W, 20);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, 45);
+      ctx.fillStyle = '#60a5fa'; ctx.fillRect(0, 45, W, 40);
+      ctx.fillStyle = '#93c5fd'; ctx.fillRect(0, 85, W, 38);
+      ctx.fillStyle = '#bae6fd'; ctx.fillRect(0, 123, W, 22);
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 145, W, 19);
 
       ctx.fillStyle = '#fde047';
-      ctx.fillRect(398, 22, 24, 24);
+      ctx.fillRect(398, 18, 24, 24);
       ctx.fillStyle = '#fef08a';
-      ctx.fillRect(394, 26, 32, 16);
-      ctx.fillRect(402, 18, 16, 32);
+      ctx.fillRect(394, 22, 32, 16);
+      ctx.fillRect(402, 14, 16, 32);
 
       crtajSloj(cloudsLayer, scrollX * 0.08, 0);
       crtajSloj(farLayer, scrollX * 0.22, 0);
       crtajSloj(midLayer, scrollX * 0.62, 0);
 
       ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(0, SIDEWALK_Y, W, 12);
+      ctx.fillRect(0, SIDEWALK_Y, W, 9);
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(0, ROAD_TOP - 3, W, 3);
 
       ctx.fillStyle = '#334155';
-      ctx.fillRect(0, ROAD_TOP, W, H - ROAD_TOP);
+      ctx.fillRect(0, ROAD_TOP, W, BELT_TOP - ROAD_TOP);
       ctx.fillStyle = '#1e293b';
-      ctx.fillRect(0, ROAD_TOP + 34, W, H - ROAD_TOP - 34);
+      ctx.fillRect(0, ROAD_TOP + 26, W, BELT_TOP - ROAD_TOP - 26);
 
       const roadOffset = Math.floor(scrollX) % 54;
       ctx.fillStyle = '#f8fafc';
       for (let rx = -roadOffset; rx < W; rx += 54) {
-        ctx.fillRect(rx, ROAD_TOP + 28, 26, 3);
+        ctx.fillRect(rx, ROAD_TOP + 23, 26, 2);
       }
 
-      const startLineX = Math.floor(115 - scrollX);
+      const startLineX = Math.floor(110 - scrollX);
       if (startLineX > -80 && startLineX < W + 20) {
-        for (let row = 0; row < 11; row++) {
+        for (let row = 0; row < 9; row++) {
           ctx.fillStyle = row % 2 === 0 ? '#ffffff' : '#0f172a';
-          ctx.fillRect(startLineX, ROAD_TOP + row * 6, 6, 6);
+          ctx.fillRect(startLineX, ROAD_TOP + row * 5, 5, 5);
           ctx.fillStyle = row % 2 === 1 ? '#ffffff' : '#0f172a';
-          ctx.fillRect(startLineX + 6, ROAD_TOP + row * 6, 6, 6);
+          ctx.fillRect(startLineX + 5, ROAD_TOP + row * 5, 5, 5);
         }
         ctx.fillStyle = '#1e293b';
-        ctx.fillRect(startLineX + 4, SIDEWALK_Y - 62, 4, 62);
+        ctx.fillRect(startLineX + 3, SIDEWALK_Y - 56, 4, 56);
         ctx.fillStyle = '#dc2626';
-        ctx.fillRect(startLineX - 16, SIDEWALK_Y - 78, 44, 16);
+        ctx.fillRect(startLineX - 16, SIDEWALK_Y - 70, 42, 14);
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1;
-        ctx.strokeRect(startLineX - 16, SIDEWALK_Y - 78, 44, 16);
+        ctx.strokeRect(startLineX - 16, SIDEWALK_Y - 70, 42, 14);
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 7px "Press Start 2P", monospace';
+        ctx.font = 'bold 6px "Press Start 2P", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('START', startLineX + 6, SIDEWALK_Y - 69);
+        ctx.fillText('START', startLineX + 5, SIDEWALK_Y - 62);
       }
     }
 
@@ -628,7 +730,7 @@
     // 4. 32-BIT PIXEL ART MARATONISTA
     // =======================================================
     const runner = {
-      x: 78,
+      x: 74,
       footY: RUNNER_FOOT_Y,
       frame: 'idle',
       frameIndex: 0,
@@ -776,8 +878,32 @@
     }
 
     // =======================================================
-    // 5. 32-BIT PIXEL ART TASTERI
+    // 5. CONVEYOR BELT + SIVO-ŽUTO-ZELENI OKVIR
     // =======================================================
+    const KEYS = ['W', 'A', 'S', 'D'];
+    const CONVEYOR_SPEED = 115;
+    const FRAME_W = 46;         // Malo tanji sivi deo
+    const FRAME_H = 38;
+    const KEY_SIZE = 28;
+    const GREEN_HALF = 5;       // 1.00
+    const YELLOW_HALF = 12;     // 0.60
+    const GREY_HALF = 23;       // 0.30
+
+    let conveyorKeys = [];
+    let spawnTimer = 1.2;
+    let beltScroll = 0;
+
+    function spawnConveyorKey() {
+      const key = KEYS[Math.floor(Math.random() * KEYS.length)];
+      conveyorKeys.push({
+        key,
+        x: W + 28,
+        y: BELT_TOP + BELT_H / 2,
+        state: 'active',
+        fadeTimer: 0.45
+      });
+    }
+
     function crtajPikselKvadrat(cx, cy, size, fill, stroke, lw) {
       const half = Math.floor(size / 2);
       const x = Math.floor(cx - half);
@@ -804,77 +930,98 @@
       }
     }
 
-    let activeCheck = null;
-    let spawnTimer = 1.4;
-    const KEYS = ['W', 'A', 'S', 'D'];
+    function crtajConveyorBelt() {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, BELT_TOP, W, BELT_H);
 
-    function spawnSkillCheck() {
-      const key = KEYS[Math.floor(Math.random() * KEYS.length)];
-      const size = 32;
-      const x = Math.floor(70 + Math.random() * (W - 140));
-      const y = Math.floor(48 + Math.random() * (SIDEWALK_Y - 88));
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, BELT_TOP, W, 3);
+      ctx.fillRect(0, H - 3, W, 3);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, BELT_TOP + 3, W, 2);
 
-      activeCheck = {
-        key,
-        x,
-        y,
-        size,
-        frameScale: 2.15,
-        shrinkSpeed: 1.05,
-        state: 'active',
-        resultTimer: 0
-      };
-    }
-
-    function crtajSkillCheck() {
-      if (!activeCheck) return;
-      const { key, x, y, size, frameScale, state } = activeCheck;
-
-      if (state === 'active') {
-        const fs = Math.floor(size * frameScale);
-        const uZoni = frameScale >= 0.86 && frameScale <= 1.24;
-        crtajPikselKvadrat(x, y, fs, null, uZoni ? '#22c55e' : '#ffffff', 2);
+      const treadOffset = Math.floor(beltScroll) % 24;
+      ctx.fillStyle = '#1e293b';
+      for (let tx = -treadOffset; tx < W; tx += 24) {
+        ctx.fillRect(tx, BELT_TOP + 8, 4, BELT_H - 16);
       }
 
-      let face = '#0f172a';
-      let bevel = '#1e2952';
-      let shadow = '#020617';
+      for (const item of conveyorKeys) {
+        const cx = Math.floor(item.x);
+        const cy = Math.floor(item.y);
+        const fx = cx - FRAME_W / 2;
+        const fy = cy - FRAME_H / 2;
 
-      if (state === 'hit') {
-        face = '#16a34a';
-        bevel = '#22c55e';
-        shadow = '#14532d';
-      } else if (state === 'miss') {
-        face = '#dc2626';
-        bevel = '#ef4444';
-        shadow = '#7f1d1d';
+        // SIVO - ŽUTO - ZELENI okvir
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(fx + 2, fy, FRAME_W - 4, FRAME_H);
+        ctx.fillRect(fx, fy + 2, FRAME_W, FRAME_H - 4);
+
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(cx - YELLOW_HALF, fy, YELLOW_HALF * 2, FRAME_H);
+
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(cx - GREEN_HALF, fy, GREEN_HALF * 2, FRAME_H);
+
+        // Taster u sredini
+        let face = '#0f172a';
+        let bevel = '#1e2952';
+        let shadow = '#020617';
+
+        if (item.state === 'perfect') {
+          face = '#16a34a'; bevel = '#22c55e'; shadow = '#14532d';
+        } else if (item.state === 'good') {
+          face = '#ca8a04'; bevel = '#eab308'; shadow = '#713f12';
+        } else if (item.state === 'ok') {
+          face = '#475569'; bevel = '#64748b'; shadow = '#1e293b';
+        } else if (item.state === 'miss') {
+          face = '#dc2626'; bevel = '#ef4444'; shadow = '#7f1d1d';
+        }
+
+        crtajPikselKvadrat(cx, cy + 2, KEY_SIZE, shadow, '#000000', 1);
+        crtajPikselKvadrat(cx, cy, KEY_SIZE, bevel, '#e2e8f0', 2);
+        crtajPikselKvadrat(cx, cy - 1, KEY_SIZE - 6, face, null, 0);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.key, cx, cy);
       }
 
-      crtajPikselKvadrat(x, y + 3, size, shadow, '#000000', 2);
-      crtajPikselKvadrat(x, y, size, bevel, '#e2e8f0', 2);
-      crtajPikselKvadrat(x, y - 1, size - 6, face, null, 0);
-
+      // Crvena ciljna linija ispod maratoniste
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.fillRect(HIT_LINE_X - 3, BELT_TOP, 7, BELT_H);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(HIT_LINE_X - 1, BELT_TOP, 3, BELT_H);
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 13px "Press Start 2P", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(key, x, y);
+      ctx.fillRect(HIT_LINE_X, BELT_TOP, 1, BELT_H);
     }
 
-    function obradiSkillCheck(slovo) {
-      if (!isRunning || !activeCheck || activeCheck.state !== 'active') return;
+    function obradiConveyorPritisak(slovo) {
+      if (!isRunning) return;
+
+      const kandidat = conveyorKeys.find(
+        k => k.state === 'active' && Math.abs(k.x - HIT_LINE_X) <= GREY_HALF + 14
+      );
+      if (!kandidat) return;
+
       totalChecks++;
+      const dist = Math.abs(kandidat.x - HIT_LINE_X);
 
-      const pogodjenTaster = slovo === activeCheck.key;
-      const uZoni = activeCheck.frameScale >= 0.86 && activeCheck.frameScale <= 1.24;
-
-      if (pogodjenTaster && uZoni) {
-        hits++;
-        activeCheck.state = 'hit';
+      if (slovo !== kandidat.key || dist > GREY_HALF) {
+        kandidat.state = 'miss';
+        totalWeight += 0.00;
+      } else if (dist <= GREEN_HALF) {
+        kandidat.state = 'perfect';
+        totalWeight += 1.00;
+      } else if (dist <= YELLOW_HALF) {
+        kandidat.state = 'good';
+        totalWeight += 0.60;
       } else {
-        activeCheck.state = 'miss';
+        kandidat.state = 'ok';
+        totalWeight += 0.30;
       }
-      activeCheck.resultTimer = 0.35;
     }
 
     // =======================================================
@@ -892,6 +1039,7 @@
         currentSpeed = Math.min(TARGET_SPEED, currentSpeed + ACCEL * dt);
       }
       scrollX += currentSpeed * dt;
+      beltScroll += CONVEYOR_SPEED * dt;
 
       if (currentSpeed < 12) {
         runner.frame = 'idle';
@@ -905,34 +1053,34 @@
         }
       }
 
-      if (activeCheck) {
-        if (activeCheck.state === 'active') {
-          activeCheck.frameScale -= activeCheck.shrinkSpeed * dt;
-          if (activeCheck.frameScale < 0.78) {
-            totalChecks++;
-            activeCheck.state = 'miss';
-            activeCheck.resultTimer = 0.35;
-          }
-        } else {
-          activeCheck.resultTimer -= dt;
-          if (activeCheck.resultTimer <= 0) {
-            activeCheck = null;
-            spawnTimer = 0.35 + Math.random() * 0.45;
-          }
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnConveyorKey();
+        spawnTimer = 1.0 + Math.random() * 2.0;
+      }
+
+      for (const item of conveyorKeys) {
+        item.x -= CONVEYOR_SPEED * dt;
+
+        if (item.state === 'active' && item.x < HIT_LINE_X - GREY_HALF) {
+          item.state = 'miss';
+          totalChecks++;
+          totalWeight += 0.00;
         }
-      } else {
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-          spawnSkillCheck();
+
+        if (item.state !== 'active') {
+          item.fadeTimer -= dt;
         }
       }
+
+      conveyorKeys = conveyorKeys.filter(item => item.x > -35 && item.fadeTimer > 0);
     }
 
     function nacrtajSve() {
       ctx.clearRect(0, 0, W, H);
       crtajPozadinu();
       crtajMaratonistu();
-      crtajSkillCheck();
+      crtajConveyorBelt();
     }
 
     function petlja(timestamp) {
@@ -950,16 +1098,17 @@
 
     function pokreniIgricu() {
       randomizujTrkaca();
-      hits = 0;
+      totalWeight = 0;
       totalChecks = 0;
       timeLeft = 20;
       scrollX = 0;
+      beltScroll = 0;
       currentSpeed = 0;
       runner.frame = 'idle';
       runner.frameIndex = 0;
       runner.frameTimer = 0;
-      activeCheck = null;
-      spawnTimer = 1.4;
+      conveyorKeys = [];
+      spawnTimer = 1.0 + Math.random() * 1.2;
       isRunning = true;
 
       startOverlay.classList.add('hidden');
@@ -974,12 +1123,14 @@
     function zavrsiTrku() {
       isRunning = false;
       cancelAnimationFrame(animationId);
-      activeCheck = null;
       nacrtajSve();
 
-      poslednjiProcenat = totalChecks > 0 ? Math.round((hits / totalChecks) * 100) : 0;
+      poslednjiProcenat = totalChecks > 0 ? Math.round((totalWeight / totalChecks) * 100) : 0;
+      const rezultat = izracunajOcenu(poslednjiProcenat);
+
+      krajOcenaEl.textContent = rezultat.ocena;
       krajProcenatEl.textContent = `${poslednjiProcenat}%`;
-      krajDetaljiEl.textContent = `Pogođeno ${hits} od ${totalChecks} skill-checkova`;
+      krajCitatEl.textContent = rezultat.citat;
 
       btnLeaderboardAkcija.disabled = false;
       btnLeaderboardAkcija.textContent = 'DODAJ U LEADERBOARD';
@@ -992,7 +1143,7 @@
       const map = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D' };
       if (map[e.code]) {
         e.preventDefault();
-        obradiSkillCheck(map[e.code]);
+        obradiConveyorPritisak(map[e.code]);
       }
     });
 
