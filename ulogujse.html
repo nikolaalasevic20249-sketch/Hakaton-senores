@@ -15,7 +15,7 @@
         <li><a href="igrica.html">Igrica</a></li>
         <li><a href="info.html">Info</a></li>
         <li><a href="about.html">O nama</a></li>
-        <li id="nav-nalog"><a href="ulogujse.html">Uloguj se</a></li>
+        <li id="nav-nalog"><a href="ulogujse.html" class="active">Uloguj se</a></li>
       </ul>
     </nav>
   </header>
@@ -28,7 +28,6 @@
         <h2>Prijava takmičara</h2>
         <p class="login-opis">Unesi svoje podatke da pristupiš igrici i rezultatima.</p>
 
-        <!-- OVDE JE DODAT autocomplete="off" -->
         <form onsubmit="ulogujKorisnika(event)" class="login-forma" autocomplete="off">
           <div class="polje">
             <label for="korisnik">Korisničko ime ili Email</label>
@@ -53,7 +52,6 @@
         <h2>Registracija</h2>
         <p class="login-opis">Napravi svoj takmičarski profil i započni trku.</p>
 
-        <!-- OVDE JE DODAT autocomplete="off" -->
         <form onsubmit="registrujKorisnika(event)" class="login-forma" autocomplete="off">
           <div class="polje">
             <label for="novo-ime">Korisničko ime</label>
@@ -112,7 +110,6 @@
       localStorage.setItem('sviNalozi', JSON.stringify(sviNalozi));
       localStorage.setItem('ulogovaniKorisnik', ime);
 
-      alert('Uspešno si napravio nalog! Dobrodošao, ' + ime);
       window.location.href = 'igrica.html';
     }
 
