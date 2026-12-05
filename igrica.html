@@ -3,35 +3,215 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Igrica - BG Maraton</title>
+  <title>BG Maraton - Igrica</title>
   <link rel="stylesheet" href="pages.css">
 </head>
 <body>
 
+  <!-- NAVIGACIJA -->
   <header>
+    <div class="logo">BG MARATON</div>
     <nav>
-      <a href="igrica.html" class="logo">BG MARATON</a>
       <ul>
-        <li><a href="igrica.html">Igrica</a></li>
         <li><a href="info.html">Info</a></li>
+        <li><a href="igrica.html" class="active">Igrica</a></li>
         <li><a href="about.html">O nama</a></li>
-        <li id="nav-nalog"><a href="ulogujse.html">Uloguj se</a></li>
+        <li><a href="profil.html">Profil</a></li>
+        <li><a href="ulogujse.html">Uloguj se</a></li>
       </ul>
     </nav>
   </header>
 
-  <section class="hero">
-    <h1>Beogradski Maraton</h1>
-    <p>Upoznaj najpoznatiju trku u regionu i savladaj pravila naše igrice pre starta.</p>
-  </section>
+  <main>
+    <!-- SEKCIJA ZA 2D SKILL-CHECK IGRICU -->
+    <section style="text-align: center;">
+      <h1>MARATON SKILL CHECK</h1>
+      <p>Pritisni <strong>SPACE</strong> ili klikni na polje kada bela linija uđe u <strong>ZELENU ZONU</strong>!</p>
 
-  <main class="glavni-sadrzaj">
-    <div class="kartica">
-      <h2>Igrica — Pripremi se za start</h2>
-      <p>Ovde dolazi tvoja igrica. Prijavi se na svoj nalog da bi započeo trku i sačuvao svoj najbolji rezultat.</p>
-    </div>
+      <h2>POENI: <span id="score-prikaz">0</span></h2>
+
+      <canvas id="gameCanvas" width="500" height="120" style="cursor: pointer;"></canvas>
+
+      <div id="kontrole" style="margin-top: 20px;">
+        <button id="start-btn" onclick="pokreniIgricu()">POKRENI IGRICU</button>
+      </div>
+
+      <p id="status-poruka" style="margin-top: 15px; color: var(--neon-yellow);"></p>
+    </section>
+
+    <!-- SEKCIJA ZA LEADERBOARD -->
+    <section id="leaderboard-sekcija">
+      <h2>TOP 10 IGRAČA (LEADERBOARD)</h2>
+      <ol id="leaderboard-lista">
+        <li>Učitavanje rezultata...</li>
+      </ol>
+    </section>
   </main>
 
-  <script src="auth.js"></script>
+  <!-- Učitavanje Supabase biblioteke -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // =======================================================
+    // 1. SUPABASE PODEŠAVANJE (OVDE UBACI SVOJE KLJUČEVE!)
+    // =======================================================
+    const SUPABASE_URL = 'ugrcgvctzeorsjasvpvg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Zc6aZgvN5m1UJ3yT-dIlvg_eSqRCDsn';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Učitavanje TOP 10 rezultata iz baze
+    async function ucitajLeaderboard() {
+      const lista = document.getElementById('leaderboard-lista');
+
+      const { data, error } = await db
+        .from('leaderboard')
+        .select('ime, poeni')
+        .order('poeni', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        console.error('Greška pri učitavanju:', error);
+        lista.innerHTML = '<li>Greška pri učitavanju tabele (proveri ključeve).</li>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        lista.innerHTML = '<li>Još nema rezultata. Budi prvi!</li>';
+        return;
+      }
+
+      lista.innerHTML = data
+        .map((red, index) => `<li><strong>#${index + 1} ${red.ime}</strong> — ${red.poeni} poena</li>`)
+        .join('');
+    }
+
+    // Čuvanje rezultata u bazu kada je Game Over
+    async function sacuvajRezultat(imeIgraca, osvojeniPoeni) {
+      const { error } = await db
+        .from('leaderboard')
+        .insert([{ ime: imeIgraca, poeni: osvojeniPoeni }]);
+
+      if (error) {
+        console.error('Greška pri čuvanju:', error);
+        alert('Greška pri upisu rezultata na Leaderboard!');
+        return;
+      }
+
+      ucitajLeaderboard();
+    }
+
+    // =======================================================
+    // 2. LOGIKA 2D SKILL-CHECK IGRICE
+    // =======================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scorePrikaz = document.getElementById('score-prikaz');
+    const statusPoruka = document.getElementById('status-poruka');
+    const startBtn = document.getElementById('start-btn');
+
+    let needleX = 0;
+    let direction = 1;
+    let speed = 5;
+    let targetStart = 200;
+    let targetWidth = 90;
+    let score = 0;
+    let isRunning = false;
+    let animationId;
+
+    function nacrtaj() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Pozadina trake
+      ctx.fillStyle = '#0a0714';
+      ctx.fillRect(0, 35, canvas.width, 50);
+
+      // Zelena ciljna zona
+      ctx.fillStyle = '#39ff14';
+      ctx.fillRect(targetStart, 35, targetWidth, 50);
+
+      // Pokretna bela linija (igla)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(needleX, 20, 10, 80);
+    }
+
+    function petlja() {
+      if (!isRunning) return;
+
+      needleX += speed * direction;
+      if (needleX >= canvas.width - 10 || needleX <= 0) {
+        direction *= -1;
+      }
+
+      nacrtaj();
+      animationId = requestAnimationFrame(petlja);
+    }
+
+    function pokreniIgricu() {
+      needleX = 0;
+      direction = 1;
+      speed = 5;
+      targetWidth = 90;
+      targetStart = Math.floor(Math.random() * (canvas.width - targetWidth));
+      score = 0;
+      isRunning = true;
+
+      scorePrikaz.textContent = score;
+      statusPoruka.textContent = 'Pogađaj zelenu zonu!';
+      startBtn.style.display = 'none';
+
+      cancelAnimationFrame(animationId);
+      petlja();
+    }
+
+    function proveriPogodak() {
+      if (!isRunning) return;
+
+      const pogodio = needleX >= targetStart - 5 && needleX <= targetStart + targetWidth;
+
+      if (pogodio) {
+        score += 100;
+        speed += 1.2; // Ubrzava svaki put
+        targetWidth = Math.max(25, targetWidth - 6); // Smanjuje zonu
+        targetStart = Math.floor(Math.random() * (canvas.width - targetWidth));
+        scorePrikaz.textContent = score;
+        statusPoruka.textContent = 'BRAVO! +100 poena!';
+      } else {
+        // GAME OVER
+        isRunning = false;
+        cancelAnimationFrame(animationId);
+        statusPoruka.textContent = `GAME OVER! Osvojio si ${score} poena.`;
+        startBtn.textContent = 'IGRAJ PONOVO';
+        startBtn.style.display = 'inline-block';
+
+        if (score > 0) {
+          setTimeout(() => {
+            const ime = prompt(`Game Over! Osvojio si ${score} poena.\nUnesi svoje ime za Leaderboard:`);
+            if (ime && ime.trim() !== '') {
+              sacuvajRezultat(ime.trim(), score);
+            }
+          }, 150);
+        }
+      }
+    }
+
+    // Kontrole: klik na canvas ili taster SPACE
+    canvas.addEventListener('click', proveriPogodak);
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (isRunning) {
+          proveriPogodak();
+        } else {
+          pokreniIgricu();
+        }
+      }
+    });
+
+    // Početni prikaz kada se otvori stranica
+    nacrtaj();
+    ucitajLeaderboard();
+  </script>
+
 </body>
 </html>
