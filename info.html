@@ -25,7 +25,7 @@
       color: var(--neon-yellow);
       margin-top: 0;
       margin-bottom: 12px;
-      border-bottom: 2px dashed var(--neon-pink);
+      border-bottom: 2px dashed var(--neon-pink, #ff2a85);
       padding-bottom: 6px;
     }
 
@@ -38,7 +38,7 @@
     .savet-kartica {
       background-color: #0a0714;
       border: 3px solid var(--neon-cyan);
-      box-shadow: 4px 4px 0px var(--neon-pink);
+      box-shadow: 4px 4px 0px var(--neon-pink, #ff2a85);
       padding: 18px;
     }
     .savet-kartica ul, .osnovno-lista {
@@ -66,6 +66,212 @@
     .osnovno-lista a {
       color: var(--neon-cyan);
       text-decoration: underline;
+    }
+
+    /* =======================================================
+       8-BIT STADIONSKI SAT ZA ODBROJAVANJE (RACE GANTRY)
+       ======================================================= */
+    .race-gantry {
+      background-color: #0a0714;
+      border: 4px solid var(--neon-cyan);
+      box-shadow: 6px 6px 0px var(--neon-pink, #ff2a85);
+      margin: 36px auto 10px auto;
+      max-width: 820px;
+      overflow: hidden;
+    }
+
+    .gantry-checker {
+      height: 12px;
+      width: 100%;
+      background-color: #0a0714;
+      background-image: repeating-conic-gradient(
+        var(--text-light, #e2e8f0) 0% 25%,
+        #0a0714 0% 50%
+      );
+      background-size: 12px 12px;
+      border-bottom: 3px solid #000;
+    }
+
+    .gantry-checker:last-child {
+      border-bottom: none;
+      border-top: 3px solid #000;
+    }
+
+    .gantry-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 18px;
+      background-color: #06040d;
+      border-bottom: 3px solid var(--neon-cyan);
+      font-family: 'Press Start 2P', cursive;
+      font-size: 10px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--neon-green);
+    }
+
+    .led-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: #ef4444;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px #ef4444;
+      animation: ledPulse 1s infinite steps(2);
+    }
+
+    .race-edition {
+      color: var(--neon-yellow);
+    }
+
+    .scoreboard-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 26px 16px;
+      background: radial-gradient(circle at center, #1b1433 0%, #07050f 100%);
+      position: relative;
+    }
+
+    .time-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .digit-box {
+      position: relative;
+      background-color: #05030a;
+      border: 4px solid var(--neon-cyan);
+      box-shadow: inset 4px 4px 0 #000, 4px 4px 0 var(--neon-pink, #ff2a85);
+      padding: 16px 18px;
+      min-width: 118px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .digit-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.4) 3px,
+        rgba(0, 0, 0, 0.4) 4px
+      );
+      pointer-events: none;
+    }
+
+    .digit-box::before {
+      content: attr(data-ghost);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 28px;
+      color: rgba(250, 204, 21, 0.08);
+      pointer-events: none;
+    }
+
+    .digit-box span {
+      position: relative;
+      z-index: 2;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 28px;
+      color: var(--neon-yellow);
+      text-shadow: 3px 3px 0 #000, 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+
+    .digit-box.sec-box {
+      border-color: var(--neon-green);
+    }
+
+    .digit-box.sec-box span {
+      color: var(--neon-green);
+      text-shadow: 3px 3px 0 #000, 0 0 12px rgba(34, 197, 94, 0.45);
+    }
+
+    .unit-label {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 10px;
+      color: var(--text-light, #e2e8f0);
+      letter-spacing: 1px;
+    }
+
+    .blink-colon {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 26px;
+      color: var(--neon-yellow);
+      margin-bottom: 24px;
+      animation: ledPulse 1s infinite steps(2);
+    }
+
+    .gantry-footer {
+      padding: 14px 18px 18px 18px;
+      background-color: #06040d;
+      border-top: 3px solid var(--neon-cyan);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 9px;
+      color: var(--text-light, #e2e8f0);
+      margin-bottom: 8px;
+    }
+
+    #cd-status {
+      color: var(--neon-yellow);
+    }
+
+    .pixel-progress-track {
+      width: 100%;
+      height: 16px;
+      background-color: #05030a;
+      border: 3px solid var(--neon-cyan);
+      padding: 2px;
+    }
+
+    .pixel-progress-fill {
+      height: 100%;
+      width: 65%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--neon-green) 0px,
+        var(--neon-green) 12px,
+        #15803d 12px,
+        #15803d 16px
+      );
+      transition: width 0.5s steps(10);
+    }
+
+    @keyframes ledPulse {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    @media (max-width: 680px) {
+      .blink-colon {
+        display: none;
+      }
+      .digit-box {
+        min-width: 125px;
+      }
     }
   </style>
 </head>
@@ -162,34 +368,72 @@
       <h2>Trasa maratona</h2>
       <p>Ispod možeš pogledati interaktivnu mapu sa glavnim tačkama trase kroz Beograd (klikni na markere za detalje):</p>
 
-      <div id="mapa-maraton" style="height: 450px; width: 100%; margin-top: 20px; border: 4px solid var(--neon-cyan); box-shadow: 6px 6px 0px var(--neon-pink);"></div>
+      <div id="mapa-maraton" style="height: 450px; width: 100%; margin-top: 20px; border: 4px solid var(--neon-cyan); box-shadow: 6px 6px 0px var(--neon-pink, #ff2a85);"></div>
 
-      <div class="odbrojavanje-kutija" style="text-align: center; margin-top: 32px;">
-        <h3 style="font-size: 26px !important;">Sledeći Beogradski maraton počinje za:</h3>
-        <div class="countdown-container">
-          <div class="time-box">
-            <span id="dani">00</span>
-            <small>Dana</small>
+      <!-- NOVI 8-BIT STADIONSKI SAT ZA ODBROJAVANJE -->
+      <div class="race-gantry">
+        <div class="gantry-checker"></div>
+
+        <div class="gantry-top-bar">
+          <span class="live-badge"><i class="led-dot"></i> UŽIVO DO STARTA</span>
+          <span class="race-edition">40. BEOGRADSKI MARATON • 18.04.2027.</span>
+        </div>
+
+        <div class="scoreboard-screen">
+          <div class="time-unit">
+            <div class="digit-box" data-ghost="888">
+              <span id="cd-dani">000</span>
+            </div>
+            <span class="unit-label">DANA</span>
           </div>
-          <div class="time-box">
-            <span id="sati">00</span>
-            <small>Sati</small>
+
+          <div class="blink-colon">:</div>
+
+          <div class="time-unit">
+            <div class="digit-box" data-ghost="88">
+              <span id="cd-sati">00</span>
+            </div>
+            <span class="unit-label">SATI</span>
           </div>
-          <div class="time-box">
-            <span id="minuti">00</span>
-            <small>Minuta</small>
+
+          <div class="blink-colon">:</div>
+
+          <div class="time-unit">
+            <div class="digit-box" data-ghost="88">
+              <span id="cd-minuti">00</span>
+            </div>
+            <span class="unit-label">MINUTA</span>
           </div>
-          <div class="time-box">
-            <span id="sekunde">00</span>
-            <small>Sekundi</small>
+
+          <div class="blink-colon">:</div>
+
+          <div class="time-unit">
+            <div class="digit-box sec-box" data-ghost="88">
+              <span id="cd-sekunde">00</span>
+            </div>
+            <span class="unit-label">SEKUNDI</span>
           </div>
         </div>
+
+        <div class="gantry-footer">
+          <div class="progress-info">
+            <span>PRIPREME U TOKU</span>
+            <span id="cd-status">START USKORO</span>
+          </div>
+          <div class="pixel-progress-track">
+            <div id="cd-progress-fill" class="pixel-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="gantry-checker"></div>
       </div>
     </div>
   </main>
 
   <script src="auth.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- INTERAKTIVNA MAPA -->
   <script>
     const mapa = L.map('mapa-maraton').setView([44.8125, 20.4480], 13);
 
@@ -245,30 +489,79 @@
 
     L.marker([44.8142, 20.4606]).addTo(mapa)
       .bindPopup('<b>CILJ</b><br>Terazije (kod Hotela Moskva)');
+  </script>
 
-    const datumMaratona = new Date("April 18, 2027 08:00:00").getTime();
+  <!-- 8-BIT SAT ZA ODBROJAVANJE -->
+  <script>
+    const DATUM_MARATONA = new Date('2027-04-18T08:00:00').getTime();
+    const POCETAK_PRIPREMA = new Date('2026-04-19T08:00:00').getTime();
 
-    const tajmer = setInterval(function() {
-      const sada = new Date().getTime();
-      const razlika = datumMaratona - sada;
+    function osveziMaratonSat() {
+      const sada = Date.now();
+      const razlika = DATUM_MARATONA - sada;
 
-      if (razlika < 0) {
-        clearInterval(tajmer);
-        document.querySelector(".odbrojavanje-kutija").innerHTML = "<h3>Maraton je počeo!</h3>";
+      const daniEl = document.getElementById('cd-dani');
+      const satiEl = document.getElementById('cd-sati');
+      const minutiEl = document.getElementById('cd-minuti');
+      const sekundeEl = document.getElementById('cd-sekunde');
+      const statusEl = document.getElementById('cd-status');
+      const fillEl = document.getElementById('cd-progress-fill');
+
+      if (!daniEl) return;
+
+      if (razlika <= 0) {
+        daniEl.textContent = '000';
+        satiEl.textContent = '00';
+        minutiEl.textContent = '00';
+        sekundeEl.textContent = '00';
+        statusEl.textContent = 'TRKA JE POČELA!';
+        fillEl.style.width = '100%';
         return;
       }
 
       const dani = Math.floor(razlika / (1000 * 60 * 60 * 24));
-      const sati = Math.floor((razlika % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minuti = Math.floor((razlika % (1000 * 60 * 60)) / (1000 * 60));
-      const sekunde = Math.floor((razlika % (1000 * 60)) / 1000);
+      const sati = Math.floor((razlika / (1000 * 60 * 60)) % 24);
+      const minuti = Math.floor((razlika / 1000 / 60) % 60);
+      const sekunde = Math.floor((razlika / 1000) % 60);
 
-      document.getElementById("dani").innerText = dani;
-      document.getElementById("sati").innerText = sati < 10 ? "0" + sati : sati;
-      document.getElementById("minuti").innerText = minuti < 10 ? "0" + minuti : minuti;
-      document.getElementById("sekunde").innerText = sekunde < 10 ? "0" + sekunde : sekunde;
-    }, 1000);
+      daniEl.textContent = String(dani).padStart(3, '0');
+      satiEl.textContent = String(sati).padStart(2, '0');
+      minutiEl.textContent = String(minuti).padStart(2, '0');
+      sekundeEl.textContent = String(sekunde).padStart(2, '0');
+
+      const ukupno = DATUM_MARATONA - POCETAK_PRIPREMA;
+      const proteklo = sada - POCETAK_PRIPREMA;
+      const procenat = Math.min(100, Math.max(5, Math.round((proteklo / ukupno) * 100)));
+      fillEl.style.width = procenat + '%';
+      statusEl.textContent = `JOŠ ${dani} DANA (${procenat}%)`;
+    }
+
+    osveziMaratonSat();
+    setInterval(osveziMaratonSat, 1000);
   </script>
+<script>
+  const datumMaratona = new Date("April 18, 2027 08:00:00").getTime();
 
+  const tajmer = setInterval(function() {
+    const sada = new Date().getTime();
+    const razlika = datumMaratona - sada;
+
+    if (razlika < 0) {
+      clearInterval(tajmer);
+      document.querySelector(".odbrojavanje-kutija").innerHTML = "<h3>Maraton je počeo!</h3>";
+      return;
+    }
+
+    const dani = Math.floor(razlika / (1000 * 60 * 60 * 24));
+    const sati = Math.floor((razlika % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minuti = Math.floor((razlika % (1000 * 60 * 60)) / (1000 * 60));
+    const sekunde = Math.floor((razlika % (1000 * 60)) / 1000);
+
+    document.getElementById("dani").innerText = dani;
+    document.getElementById("sati").innerText = sati < 10 ? "0" + sati : sati;
+    document.getElementById("minuti").innerText = minuti < 10 ? "0" + minuti : minuti;
+    document.getElementById("sekunde").innerText = sekunde < 10 ? "0" + sekunde : sekunde;
+  }, 1000);
+</script>
 </body>
 </html>
