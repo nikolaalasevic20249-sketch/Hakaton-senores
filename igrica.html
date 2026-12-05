@@ -237,8 +237,8 @@
     // =======================================================
     // 1. SUPABASE PODEŠAVANJE (BEZBEDNO)
     // =======================================================
-    const SUPABASE_URL = 'https://ugrcgvctzeorsjasvpvg.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_Zc6aZgvN5m1UJ3yT-dIlvg_eSqRCDsn';
+   const SUPABASE_URL = 'https://ugrcgvctzeorsjasvpvg.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVncmNndmN0emVvcnNqYXN2cHZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNzY1MjUsImV4cCI6MjExMTk1MjUyNX0.Y_INTEf7HAZqNlfYixVyl621Oq6mJ_2MmZZdzNmK_io';
     let db = null;
 
     try {
@@ -278,20 +278,57 @@
         .join('');
     }
 
-    async function sacuvajRezultat(imeIgraca, procenatTacnosti) {
+   async function sacuvajRezultat(imeIgraca, procenatTacnosti) {
       if (!db) {
         alert('Supabase nije povezan!');
         return false;
       }
-      const { error } = await db
+
+      // 1. Proveri sve dosadašnje rezultate ovog igrača
+      const { data: stariRezultati, error: fetchError } = await db
+        .from('leaderboard')
+        .select('poeni')
+        .eq('ime', imeIgraca);
+
+      if (fetchError) {
+        console.error('Greška pri proveri rekorda:', fetchError);
+        alert('Greška: ' + fetchError.message);
+        return false;
+      }
+
+      // 2. Ako igrač već ima rezultate, proveri da li je novi rezultat bolji
+      if (stariRezultati && stariRezultati.length > 0) {
+        const najboljiStari = Math.max(...stariRezultati.map(r => r.poeni));
+
+        if (procenatTacnosti <= najboljiStari) {
+          alert(`Nisi oborio svoj rekord! Tvoj najbolji rezultat je i dalje ${najboljiStari}%.`);
+          return false;
+        }
+
+        // 3. Obriši sve stare rezultate ovog igrača jer ima novi high score
+        const { error: deleteError } = await db
+          .from('leaderboard')
+          .delete()
+          .eq('ime', imeIgraca);
+
+        if (deleteError) {
+          console.error('Greška pri brisanju starih rezultata:', deleteError);
+          alert('Greška: ' + deleteError.message);
+          return false;
+        }
+      }
+
+      // 4. Upiši novi rekord u tabelu
+      const { error: insertError } = await db
         .from('leaderboard')
         .insert([{ ime: imeIgraca, poeni: procenatTacnosti }]);
 
-      if (error) {
-        console.error('Greška pri čuvanju:', error);
-        alert('Greška pri upisu rezultata na Leaderboard!');
+      if (insertError) {
+        console.error('Greška pri čuvanju:', insertError);
+        alert('Greška: ' + insertError.message);
         return false;
       }
+
       ucitajLeaderboard();
       return true;
     }
