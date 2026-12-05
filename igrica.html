@@ -82,7 +82,6 @@
       font-size: 18px;
     }
 
-    /* Centrirana žuto-crvena ocena + sporedni procenat sa strane */
     .ocena-okvir {
       position: relative;
       display: inline-block;
@@ -175,6 +174,7 @@
       fill: currentColor;
       flex-shrink: 0;
     }
+
     .leaderboard-header {
       display: flex;
       align-items: center;
@@ -200,7 +200,6 @@
 </head>
 <body>
 
-  <!-- NAVIGACIJA -->
   <header>
     <nav>
       <a href="igrica.html" class="logo">BG MARATON</a>
@@ -221,7 +220,6 @@
         <div id="game-viewport">
           <canvas id="gameCanvas" width="480" height="270"></canvas>
 
-          <!-- POČETNI EKRAN -->
           <div id="start-overlay" class="game-overlay">
             <div class="overlay-box">
               <h2 style="margin-bottom: 22px;">KREĆE MARATON</h2>
@@ -229,7 +227,6 @@
             </div>
           </div>
 
-          <!-- EKRAN ZA KRAJ IGRE -->
           <div id="gameover-overlay" class="game-overlay hidden">
             <div class="overlay-box">
               <h2>TRKA ZAVRŠENA!</h2>
@@ -250,7 +247,6 @@
             </div>
           </div>
 
-          <!-- PROZORČIĆ ZA KONTROLE -->
           <div id="controls-overlay" class="game-overlay hidden">
             <div class="overlay-box">
               <h2>KAKO SE IGRA</h2>
@@ -261,7 +257,6 @@
           </div>
         </div>
 
-        <!-- TASK BAR SPOJEN NA DONJU GRANICU PROZORA -->
         <div id="game-taskbar">
           <button type="button" class="taskbar-btn" onclick="otvoriKontrole()">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -273,8 +268,6 @@
       </div>
     </section>
 
-    <!-- SEKCIJA ZA LEADERBOARD -->
-    <!-- SEKCIJA ZA LEADERBOARD -->
     <section id="leaderboard-sekcija">
       <div class="leaderboard-header">
         <h2>TOP 10 IGRAČA (LEADERBOARD)</h2>
@@ -302,9 +295,9 @@
 
   <script>
     // =======================================================
-    // 1. SUPABASE PODEŠAVANJE (BEZBEDNO)
+    // 1. SUPABASE PODEŠAVANJE (DRUGOVA BAZA)
     // =======================================================
-   const SUPABASE_URL = 'https://ugrcgvctzeorsjasvpvg.supabase.co';
+    const SUPABASE_URL = 'https://ugrcgvctzeorsjasvpvg.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVncmNndmN0emVvcnNqYXN2cHZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNzY1MjUsImV4cCI6MjExMTk1MjUyNX0.Y_INTEf7HAZqNlfYixVyl621Oq6mJ_2MmZZdzNmK_io';
     let db = null;
 
@@ -331,7 +324,7 @@
 
       if (error) {
         console.error('Greška pri učitavanju:', error);
-        lista.innerHTML = '<li>Greška pri učitavanju tabele (proveri ključeve/RLS).</li>';
+        lista.innerHTML = '<li>Greška pri učitavanju tabele.</li>';
         return;
       }
 
@@ -345,25 +338,49 @@
         .join('');
     }
 
-   async function sacuvajRezultat(imeIgraca, procenatTacnosti) {
+    // Automatski ažurira highscore i odigrano_trka u tabeli 'takmicari'
+    async function azurirajProfilStatistiku(imeIgraca, procenatTacnosti) {
+      if (!db || !imeIgraca) return;
+
+      const { data: igrac, error } = await db
+        .from('takmicari')
+        .select('highscore, odigrano_trka')
+        .eq('ime', imeIgraca)
+        .maybeSingle();
+
+      if (error || !igrac) {
+        console.error('Nije moguće učitati profil statistiku:', error);
+        return;
+      }
+
+      const noviBrojTrka = (igrac.odigrano_trka || 0) + 1;
+      const noviHighscore = Math.max(igrac.highscore || 0, procenatTacnosti);
+
+      await db
+        .from('takmicari')
+        .update({
+          odigrano_trka: noviBrojTrka,
+          highscore: noviHighscore
+        })
+        .eq('ime', imeIgraca);
+    }
+
+    async function sacuvajRezultat(imeIgraca, procenatTacnosti) {
       if (!db) {
         alert('Supabase nije povezan!');
         return false;
       }
 
-      // 1. Proveri sve dosadašnje rezultate ovog igrača
       const { data: stariRezultati, error: fetchError } = await db
         .from('leaderboard')
         .select('poeni')
         .eq('ime', imeIgraca);
 
       if (fetchError) {
-        console.error('Greška pri proveri rekorda:', fetchError);
         alert('Greška: ' + fetchError.message);
         return false;
       }
 
-      // 2. Ako igrač već ima rezultate, proveri da li je novi rezultat bolji
       if (stariRezultati && stariRezultati.length > 0) {
         const najboljiStari = Math.max(...stariRezultati.map(r => r.poeni));
 
@@ -372,26 +389,22 @@
           return false;
         }
 
-        // 3. Obriši sve stare rezultate ovog igrača jer ima novi high score
         const { error: deleteError } = await db
           .from('leaderboard')
           .delete()
           .eq('ime', imeIgraca);
 
         if (deleteError) {
-          console.error('Greška pri brisanju starih rezultata:', deleteError);
           alert('Greška: ' + deleteError.message);
           return false;
         }
       }
 
-      // 4. Upiši novi rekord u tabelu
       const { error: insertError } = await db
         .from('leaderboard')
         .insert([{ ime: imeIgraca, poeni: procenatTacnosti }]);
 
       if (insertError) {
-        console.error('Greška pri čuvanju:', insertError);
         alert('Greška: ' + insertError.message);
         return false;
       }
@@ -399,6 +412,7 @@
       ucitajLeaderboard();
       return true;
     }
+
     async function osveziLeaderboard() {
       const lista = document.getElementById('leaderboard-lista');
       const btn = document.querySelector('#leaderboard-sekcija .taskbar-btn');
@@ -882,12 +896,12 @@
     // =======================================================
     const KEYS = ['W', 'A', 'S', 'D'];
     const CONVEYOR_SPEED = 115;
-    const FRAME_W = 46;         // Malo tanji sivi deo
+    const FRAME_W = 46;
     const FRAME_H = 38;
     const KEY_SIZE = 28;
-    const GREEN_HALF = 5;       // 1.00
-    const YELLOW_HALF = 12;     // 0.60
-    const GREY_HALF = 23;       // 0.30
+    const GREEN_HALF = 5;
+    const YELLOW_HALF = 12;
+    const GREY_HALF = 23;
 
     let conveyorKeys = [];
     let spawnTimer = 1.2;
@@ -952,82 +966,128 @@
         const fx = cx - FRAME_W / 2;
         const fy = cy - FRAME_H / 2;
 
-        // SIVO - ŽUTO - ZELENI okvir
         ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(fx + 2, fy, FRAME_W - 4, FRAME_H);
-        ctx.fillRect(fx, fy + 2, FRAME_W, FRAME_H - 4);
+        ctx.fillRect(fx, fy, FRAME_W, FRAME_H);
 
-        ctx.fillStyle = '#eab308';
+        ctx.fillStyle = '#facc15';
         ctx.fillRect(cx - YELLOW_HALF, fy, YELLOW_HALF * 2, FRAME_H);
 
         ctx.fillStyle = '#22c55e';
         ctx.fillRect(cx - GREEN_HALF, fy, GREEN_HALF * 2, FRAME_H);
 
-        // Taster u sredini
-        let face = '#0f172a';
-        let bevel = '#1e2952';
-        let shadow = '#020617';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(fx + 0.5, fy + 0.5, FRAME_W - 1, FRAME_H - 1);
 
-        if (item.state === 'perfect') {
-          face = '#16a34a'; bevel = '#22c55e'; shadow = '#14532d';
-        } else if (item.state === 'good') {
-          face = '#ca8a04'; bevel = '#eab308'; shadow = '#713f12';
-        } else if (item.state === 'ok') {
-          face = '#475569'; bevel = '#64748b'; shadow = '#1e293b';
+        let keyBg = '#334155';
+        let keyBorder = '#f8fafc';
+        if (item.state === 'hit') {
+          keyBg = '#15803d';
+          keyBorder = '#bbf7d0';
         } else if (item.state === 'miss') {
-          face = '#dc2626'; bevel = '#ef4444'; shadow = '#7f1d1d';
+          keyBg = '#991b1b';
+          keyBorder = '#fecaca';
         }
 
-        crtajPikselKvadrat(cx, cy + 2, KEY_SIZE, shadow, '#000000', 1);
-        crtajPikselKvadrat(cx, cy, KEY_SIZE, bevel, '#e2e8f0', 2);
-        crtajPikselKvadrat(cx, cy - 1, KEY_SIZE - 6, face, null, 0);
+        crtajPikselKvadrat(cx, cy, KEY_SIZE, keyBg, keyBorder, 2);
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px "Press Start 2P", monospace';
+        ctx.font = 'bold 11px "Press Start 2P", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(item.key, cx, cy);
+        ctx.fillText(item.key, cx + 1, cy + 1);
       }
 
-      // Crvena ciljna linija ispod maratoniste
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
-      ctx.fillRect(HIT_LINE_X - 3, BELT_TOP, 7, BELT_H);
       ctx.fillStyle = '#ef4444';
-      ctx.fillRect(HIT_LINE_X - 1, BELT_TOP, 3, BELT_H);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(HIT_LINE_X, BELT_TOP, 1, BELT_H);
+      ctx.fillRect(HIT_LINE_X - 1, BELT_TOP + 2, 2, BELT_H - 4);
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillRect(HIT_LINE_X, BELT_TOP + 2, 1, BELT_H - 4);
     }
 
-    function obradiConveyorPritisak(slovo) {
-      if (!isRunning) return;
+    function crtajHUD() {
+      const procenat = totalChecks > 0 ? Math.round((totalWeight / totalChecks) * 100) : 100;
 
-      const kandidat = conveyorKeys.find(
-        k => k.state === 'active' && Math.abs(k.x - HIT_LINE_X) <= GREY_HALF + 14
-      );
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(10, 10, 146, 22);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(10.5, 10.5, 145, 21);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 8px "Press Start 2P", monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TAČNOST: ' + procenat + '%', 16, 22);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(W - 110, 10, 100, 22);
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeRect(W - 109.5, 10.5, 99, 21);
+
+      ctx.fillStyle = timeLeft <= 5 ? '#f87171' : '#38bdf8';
+      ctx.textAlign = 'right';
+      ctx.fillText('VREME: ' + Math.ceil(timeLeft) + 's', W - 16, 22);
+    }
+
+    // =======================================================
+    // 6. KONTROLE TASTATURE I GLAVNA PETLJA
+    // =======================================================
+    window.addEventListener('keydown', (e) => {
+      if (!isRunning) return;
+      const pritisnuto = e.key.toUpperCase();
+      if (!KEYS.includes(pritisnuto)) return;
+
+      let kandidat = null;
+      let minDist = Infinity;
+      for (const item of conveyorKeys) {
+        if (item.state !== 'active') continue;
+        const d = Math.abs(item.x - HIT_LINE_X);
+        if (d <= GREY_HALF && d < minDist) {
+          minDist = d;
+          kandidat = item;
+        }
+      }
+
       if (!kandidat) return;
 
       totalChecks++;
-      const dist = Math.abs(kandidat.x - HIT_LINE_X);
-
-      if (slovo !== kandidat.key || dist > GREY_HALF) {
-        kandidat.state = 'miss';
-        totalWeight += 0.00;
-      } else if (dist <= GREEN_HALF) {
-        kandidat.state = 'perfect';
-        totalWeight += 1.00;
-      } else if (dist <= YELLOW_HALF) {
-        kandidat.state = 'good';
-        totalWeight += 0.60;
+      if (kandidat.key === pritisnuto) {
+        kandidat.state = 'hit';
+        if (minDist <= GREEN_HALF) {
+          totalWeight += 1.0;
+        } else if (minDist <= YELLOW_HALF) {
+          totalWeight += 0.6;
+        } else {
+          totalWeight += 0.3;
+        }
       } else {
-        kandidat.state = 'ok';
-        totalWeight += 0.30;
+        kandidat.state = 'miss';
+      }
+    });
+
+    function zavrsiTrku() {
+      isRunning = false;
+      runner.frame = 'idle';
+
+      poslednjiProcenat = totalChecks > 0 ? Math.round((totalWeight / totalChecks) * 100) : 0;
+      const rez = izracunajOcenu(poslednjiProcenat);
+
+      krajOcenaEl.textContent = rez.ocena;
+      krajProcenatEl.textContent = poslednjiProcenat + '%';
+      krajCitatEl.textContent = rez.citat;
+
+      btnLeaderboardAkcija.disabled = false;
+      btnLeaderboardAkcija.textContent = 'DODAJ U LEADERBOARD';
+      gameoverOverlay.classList.remove('hidden');
+
+      // Automatski upiši broj odigranih trka (+1) i novi highscore ako je ulogovan
+      const ulogovani = localStorage.getItem('ulogovaniKorisnik');
+      if (ulogovani) {
+        azurirajProfilStatistiku(ulogovani, poslednjiProcenat);
       }
     }
 
-    // =======================================================
-    // 6. GLAVNA PETLJA I KONTROLE
-    // =======================================================
-    function azuriraj(dt) {
+    function update(dt) {
       timeLeft -= dt;
       if (timeLeft <= 0) {
         timeLeft = 0;
@@ -1041,114 +1101,82 @@
       scrollX += currentSpeed * dt;
       beltScroll += CONVEYOR_SPEED * dt;
 
-      if (currentSpeed < 12) {
-        runner.frame = 'idle';
-      } else {
-        runner.frame = 'run';
-        const stepInterval = Math.max(0.10, 0.24 - (currentSpeed / TARGET_SPEED) * 0.14);
-        runner.frameTimer += dt;
-        if (runner.frameTimer >= stepInterval) {
-          runner.frameTimer = 0;
-          runner.frameIndex = (runner.frameIndex + 1) % 4;
-        }
+      runner.frameTimer += dt;
+      if (runner.frameTimer >= 0.11) {
+        runner.frameTimer = 0;
+        runner.frameIndex = (runner.frameIndex + 1) % 4;
       }
 
       spawnTimer -= dt;
       if (spawnTimer <= 0) {
         spawnConveyorKey();
-        spawnTimer = 1.0 + Math.random() * 2.0;
+        spawnTimer = 0.72 + Math.random() * 0.45;
       }
 
       for (const item of conveyorKeys) {
         item.x -= CONVEYOR_SPEED * dt;
-
         if (item.state === 'active' && item.x < HIT_LINE_X - GREY_HALF) {
           item.state = 'miss';
           totalChecks++;
-          totalWeight += 0.00;
         }
-
         if (item.state !== 'active') {
           item.fadeTimer -= dt;
         }
       }
 
-      conveyorKeys = conveyorKeys.filter(item => item.x > -35 && item.fadeTimer > 0);
+      conveyorKeys = conveyorKeys.filter(item => item.x > -40 && item.fadeTimer > 0);
     }
 
-    function nacrtajSve() {
+    function render() {
       ctx.clearRect(0, 0, W, H);
       crtajPozadinu();
       crtajMaratonistu();
       crtajConveyorBelt();
+      crtajHUD();
     }
 
-    function petlja(timestamp) {
-      if (!isRunning) return;
-      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+    function gameLoop(timestamp) {
+      if (!isRunning) {
+        render();
+        return;
+      }
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
       lastTime = timestamp;
 
-      azuriraj(dt);
-      nacrtajSve();
+      update(dt);
+      render();
 
       if (isRunning) {
-        animationId = requestAnimationFrame(petlja);
+        animationId = requestAnimationFrame(gameLoop);
       }
     }
 
     function pokreniIgricu() {
+      if (animationId) cancelAnimationFrame(animationId);
       randomizujTrkaca();
       totalWeight = 0;
       totalChecks = 0;
+      poslednjiProcenat = 0;
       timeLeft = 20;
       scrollX = 0;
+      currentSpeed = 35;
       beltScroll = 0;
-      currentSpeed = 0;
-      runner.frame = 'idle';
-      runner.frameIndex = 0;
-      runner.frameTimer = 0;
       conveyorKeys = [];
-      spawnTimer = 1.0 + Math.random() * 1.2;
-      isRunning = true;
+      spawnTimer = 0.6;
+      runner.frame = 'run';
+      runner.frameIndex = 0;
 
       startOverlay.classList.add('hidden');
       gameoverOverlay.classList.add('hidden');
       controlsOverlay.classList.add('hidden');
 
-      cancelAnimationFrame(animationId);
+      isRunning = true;
       lastTime = performance.now();
-      animationId = requestAnimationFrame(petlja);
+      animationId = requestAnimationFrame(gameLoop);
     }
 
-    function zavrsiTrku() {
-      isRunning = false;
-      cancelAnimationFrame(animationId);
-      nacrtajSve();
-
-      poslednjiProcenat = totalChecks > 0 ? Math.round((totalWeight / totalChecks) * 100) : 0;
-      const rezultat = izracunajOcenu(poslednjiProcenat);
-
-      krajOcenaEl.textContent = rezultat.ocena;
-      krajProcenatEl.textContent = `${poslednjiProcenat}%`;
-      krajCitatEl.textContent = rezultat.citat;
-
-      btnLeaderboardAkcija.disabled = false;
-      btnLeaderboardAkcija.textContent = 'DODAJ U LEADERBOARD';
-
-      gameoverOverlay.classList.remove('hidden');
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (!isRunning) return;
-      const map = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D' };
-      if (map[e.code]) {
-        e.preventDefault();
-        obradiConveyorPritisak(map[e.code]);
-      }
-    });
-
-    randomizujTrkaca();
-    nacrtajSve();
+    // Početno iscrtavanje + učitavanje leaderboarda
+    render();
     ucitajLeaderboard();
   </script>
 

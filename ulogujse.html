@@ -3,15 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Uloguj se - BG Maraton</title>
+  <title>Prijava - BG Maraton</title>
   <link rel="stylesheet" href="pages.css">
+  <style>
+    .auth-kontejner {
+      max-width: 480px;
+      margin: 40px auto;
+    }
+    .tab-dugmad {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      flex: 1;
+      background-color: #0a0714 !important;
+      color: var(--text-light) !important;
+      border: 3px solid var(--neon-cyan) !important;
+    }
+    .tab-btn.aktivno {
+      background-color: var(--neon-yellow) !important;
+      color: #000 !important;
+      border-color: #fff !important;
+    }
+    .poruka-status {
+      margin-top: 16px;
+      padding: 12px;
+      border: 2px solid var(--neon-pink);
+      background-color: #0a0714;
+      color: var(--neon-yellow);
+      display: none;
+    }
+    .skriveno {
+      display: none;
+    }
+  </style>
 </head>
 <body>
 
   <header>
     <nav>
       <a href="igrica.html" class="logo">BG MARATON</a>
-      <ul id="nav-lista">
+      <ul>
         <li><a href="igrica.html">Igrica</a></li>
         <li><a href="info.html">Info</a></li>
         <li><a href="about.html">O nama</a></li>
@@ -20,122 +53,148 @@
     </nav>
   </header>
 
-  <main class="login-glavni">
-    <div class="login-kartica">
+  <main class="auth-kontejner">
+    <h1>Nalog trkača</h1>
 
-      <!-- FORMA ZA PRIJAVU -->
-      <div id="prijava-sekcija">
-        <h2>Prijava takmičara</h2>
-        <p class="login-opis">Unesi svoje podatke da pristupiš igrici i rezultatima.</p>
-
-        <form onsubmit="ulogujKorisnika(event)" class="login-forma" autocomplete="off">
-          <div class="polje">
-            <label for="korisnik">Korisničko ime ili Email</label>
-            <input type="text" id="korisnik" placeholder="Unesi korisničko ime" autocomplete="off" required>
-          </div>
-
-          <div class="polje">
-            <label for="lozinka">Lozinka</label>
-            <input type="password" id="lozinka" placeholder="Unesi lozinku" autocomplete="new-password" required>
-          </div>
-
-          <button type="submit" class="dugme-prijava">Uloguj se</button>
-        </form>
-
-        <p class="prebacivanje-tekst">
-          Nemaš nalog? <a href="#" onclick="prikaziRegistraciju(event)">Napravi nalog</a>
-        </p>
-      </div>
-
-      <!-- FORMA ZA REGISTRACIJU -->
-      <div id="registracija-sekcija" style="display: none;">
-        <h2>Registracija</h2>
-        <p class="login-opis">Napravi svoj takmičarski profil i započni trku.</p>
-
-        <form onsubmit="registrujKorisnika(event)" class="login-forma" autocomplete="off">
-          <div class="polje">
-            <label for="novo-ime">Korisničko ime</label>
-            <input type="text" id="novo-ime" placeholder="Izaberi korisničko ime" autocomplete="off" required>
-          </div>
-
-          <div class="polje">
-            <label for="novi-email">Email adresa</label>
-            <input type="email" id="novi-email" placeholder="npr. marko@gmail.com" autocomplete="off" required>
-          </div>
-
-          <div class="polje">
-            <label for="nova-lozinka">Lozinka</label>
-            <input type="password" id="nova-lozinka" placeholder="Napravi lozinku" autocomplete="new-password" required>
-          </div>
-
-          <button type="submit" class="dugme-prijava">Registruj se</button>
-        </form>
-
-        <p class="prebacivanje-tekst">
-          Već imaš nalog? <a href="#" onclick="prikaziPrijavu(event)">Uloguj se</a>
-        </p>
-      </div>
-
+    <div class="tab-dugmad">
+      <button type="button" id="tab-prijava" class="tab-btn aktivno" onclick="prikaziFormu('prijava')">PRIJAVA</button>
+      <button type="button" id="tab-registracija" class="tab-btn" onclick="prikaziFormu('registracija')">REGISTRACIJA</button>
     </div>
+
+    <!-- FORMA ZA PRIJAVU -->
+    <form id="forma-prijava" onsubmit="obradiPrijavu(event)">
+      <label for="login-ime">Korisničko ime ili Email:</label>
+      <input type="text" id="login-ime" required placeholder="Unesi korisničko ime ili email">
+
+      <label for="login-lozinka">Lozinka:</label>
+      <input type="password" id="login-lozinka" required placeholder="Unesi lozinku">
+
+      <button type="submit" style="width: 100%; margin-top: 8px;">ULOGUJ SE</button>
+    </form>
+
+    <!-- FORMA ZA REGISTRACIJU -->
+    <form id="forma-registracija" class="skriveno" onsubmit="obradiRegistraciju(event)">
+      <label for="reg-ime">Korisničko ime (username):</label>
+      <input type="text" id="reg-ime" required placeholder="npr. MaratonacBG">
+
+      <label for="reg-email">Email adresa:</label>
+      <input type="email" id="reg-email" required placeholder="npr. trkac@email.com">
+
+      <label for="reg-lozinka">Lozinka:</label>
+      <input type="password" id="reg-lozinka" required placeholder="Izaberi lozinku">
+
+      <button type="submit" style="width: 100%; margin-top: 8px;">NAPRAVI NALOG</button>
+    </form>
+
+    <div id="status-box" class="poruka-status"></div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
   <script>
-    function prikaziRegistraciju(e) {
-      e.preventDefault();
-      document.getElementById('prijava-sekcija').style.display = 'none';
-      document.getElementById('registracija-sekcija').style.display = 'block';
+    const SUPABASE_URL = 'https://ugrcgvctzeorsjasvpvg.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVncmNndmN0emVvcnNqYXN2cHZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNzY1MjUsImV4cCI6MjExMTk1MjUyNX0.Y_INTEf7HAZqNlfYixVyl621Oq6mJ_2MmZZdzNmK_io';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const statusBox = document.getElementById('status-box');
+
+    function prikaziPoruku(tekst, jeGreska = false) {
+      statusBox.style.display = 'block';
+      statusBox.style.borderColor = jeGreska ? 'var(--neon-pink)' : 'var(--neon-green)';
+      statusBox.style.color = jeGreska ? '#fca5a5' : 'var(--neon-green)';
+      statusBox.textContent = tekst;
     }
 
-    function prikaziPrijavu(e) {
-      e.preventDefault();
-      document.getElementById('registracija-sekcija').style.display = 'none';
-      document.getElementById('prijava-sekcija').style.display = 'block';
-    }
+    function prikaziFormu(tip) {
+      statusBox.style.display = 'none';
+      const fPrijava = document.getElementById('forma-prijava');
+      const fReg = document.getElementById('forma-registracija');
+      const tPrijava = document.getElementById('tab-prijava');
+      const tReg = document.getElementById('tab-registracija');
 
-    function registrujKorisnika(e) {
-      e.preventDefault();
-      const ime = document.getElementById('novo-ime').value.trim();
-      const email = document.getElementById('novi-email').value.trim();
-      const lozinka = document.getElementById('nova-lozinka').value.trim();
-
-      let sviNalozi = JSON.parse(localStorage.getItem('sviNalozi')) || [];
-
-      const postoji = sviNalozi.some(n => n.ime.toLowerCase() === ime.toLowerCase());
-      if (postoji) {
-        alert('To korisničko ime već postoji! Izaberi drugo.');
-        return;
-      }
-
-      sviNalozi.push({ ime: ime, email: email, lozinka: lozinka });
-      localStorage.setItem('sviNalozi', JSON.stringify(sviNalozi));
-      localStorage.setItem('ulogovaniKorisnik', ime);
-
-      window.location.href = 'igrica.html';
-    }
-
-    function ulogujKorisnika(e) {
-      e.preventDefault();
-      const unetoIme = document.getElementById('korisnik').value.trim().toLowerCase();
-      const unetaLozinka = document.getElementById('lozinka').value.trim();
-
-      const sviNalozi = JSON.parse(localStorage.getItem('sviNalozi')) || [];
-
-      if (sviNalozi.length === 0) {
-        alert('Nema registrovanih naloga! Prvo klikni na "Napravi nalog".');
-        return;
-      }
-
-      const pronadjeniNalog = sviNalozi.find(n =>
-        (n.ime.toLowerCase() === unetoIme || n.email.toLowerCase() === unetoIme) &&
-        n.lozinka === unetaLozinka
-      );
-
-      if (pronadjeniNalog) {
-        localStorage.setItem('ulogovaniKorisnik', pronadjeniNalog.ime);
-        window.location.href = 'igrica.html';
+      if (tip === 'prijava') {
+        fPrijava.classList.remove('skriveno');
+        fReg.classList.add('skriveno');
+        tPrijava.classList.add('aktivno');
+        tReg.classList.remove('aktivno');
       } else {
-        alert('Pogrešno korisničko ime ili lozinka!');
+        fPrijava.classList.add('skriveno');
+        fReg.classList.remove('skriveno');
+        tPrijava.classList.remove('aktivno');
+        tReg.classList.add('aktivno');
       }
+    }
+
+    async function obradiPrijavu(e) {
+      e.preventDefault();
+      const unos = document.getElementById('login-ime').value.trim();
+      const lozinka = document.getElementById('login-lozinka').value;
+
+      prikaziPoruku('Provera podataka...', false);
+
+      const { data, error } = await db
+        .from('takmicari')
+        .select('ime, email, lozinka')
+        .or(`ime.eq.${unos},email.eq.${unos}`)
+        .eq('lozinka', lozinka)
+        .maybeSingle();
+
+      if (error) {
+        prikaziPoruku('Greška pri povezivanju sa bazom: ' + error.message, true);
+        return;
+      }
+
+      if (!data) {
+        prikaziPoruku('Pogrešno korisničko ime/email ili lozinka!', true);
+        return;
+      }
+
+      localStorage.setItem('ulogovaniKorisnik', data.ime);
+      prikaziPoruku('Uspešna prijava! Prebacivanje na profil...', false);
+      setTimeout(() => {
+        window.location.href = 'profil.html';
+      }, 700);
+    }
+
+    async function obradiRegistraciju(e) {
+      e.preventDefault();
+      const ime = document.getElementById('reg-ime').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const lozinka = document.getElementById('reg-lozinka').value;
+
+      prikaziPoruku('Kreiranje naloga...', false);
+
+      // Proveri da li već postoji ime ili email
+      const { data: postojeci } = await db
+        .from('takmicari')
+        .select('ime, email')
+        .or(`ime.eq.${ime},email.eq.${email}`);
+
+      if (postojeci && postojeci.length > 0) {
+        prikaziPoruku('Korisničko ime ili email je već zauzeto!', true);
+        return;
+      }
+
+      const { error } = await db
+        .from('takmicari')
+        .insert([{
+          ime: ime,
+          email: email,
+          lozinka: lozinka,
+          highscore: 0,
+          odigrano_trka: 0
+        }]);
+
+      if (error) {
+        prikaziPoruku('Greška pri registraciji: ' + error.message, true);
+        return;
+      }
+
+      localStorage.setItem('ulogovaniKorisnik', ime);
+      prikaziPoruku('Nalog uspešno napravljen! Prebacivanje...', false);
+      setTimeout(() => {
+        window.location.href = 'profil.html';
+      }, 700);
     }
   </script>
 
