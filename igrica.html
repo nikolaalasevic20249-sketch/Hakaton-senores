@@ -87,7 +87,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       z-index: 15;
     }
 
@@ -113,23 +113,25 @@
       background: var(--bg-panel);
       border: 4px solid var(--border-pixel);
       box-shadow: 6px 6px 0px #000;
-      padding: 22px 26px;
-      max-width: 580px;
-      width: 92%;
+      padding: 20px 24px;
+      max-width: 620px;
+      width: 94%;
+      max-height: 92%;
+      overflow-y: auto;
       text-align: center;
     }
 
     .overlay-box h2 {
       margin-top: 0;
       color: var(--neon-yellow);
-      font-size: 17px;
+      font-size: 16px;
     }
 
     .mehanika-lista {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin: 14px 0;
+      gap: 10px;
+      margin: 12px 0;
       text-align: left;
     }
 
@@ -139,7 +141,7 @@
       gap: 16px;
       background: #0a0714;
       border: 3px solid var(--neon-cyan);
-      padding: 10px 14px;
+      padding: 8px 12px;
     }
 
     .mehanika-ikona {
@@ -161,6 +163,10 @@
       flex-shrink: 0;
     }
 
+    .mini-taster-okvir.trap {
+      border-color: #ef4444;
+    }
+
     .mini-taster {
       width: 22px;
       height: 22px;
@@ -172,6 +178,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .mini-taster.trap-key {
+      background: #0f172a;
+      border-color: #ef4444;
+      color: #ef4444;
     }
 
     .mini-hold-wrap {
@@ -201,15 +213,15 @@
     }
 
     .mehanika-tekst h3 {
-      margin: 0 0 4px 0;
-      font-size: 11px;
+      margin: 0 0 3px 0;
+      font-size: 10px;
       color: var(--neon-yellow);
     }
 
     .mehanika-tekst p {
       margin: 0;
-      font-size: 18px;
-      line-height: 1.25;
+      font-size: 17px;
+      line-height: 1.2;
       color: #e2e8f0;
     }
 
@@ -429,7 +441,7 @@
                   </div>
                   <div class="mehanika-tekst">
                     <h3>OBIČAN TASTER</h3>
-                    <p>Kratko pritisni slovo kada taster stigne na crvenu liniju (zeleno 100%, žuto 60%, sivo 30%).</p>
+                    <p>Kratko pritisni slovo na crvenoj liniji (zeleno 100%, žuto 60%, sivo 30%).</p>
                   </div>
                 </div>
 
@@ -445,7 +457,31 @@
                   </div>
                   <div class="mehanika-tekst">
                     <h3>TASTER ZA DRŽANJE (HOLD)</h3>
-                    <p>Pritisni slovo na crvenoj liniji, <strong>drži ga</strong> i pusti tačno kada <strong>kockica na kraju</strong> stigne na crvenu liniju (100% ako kreneš u zelenom i pustiš na kockici).</p>
+                    <p>Drži slovo od crvene linije i pusti tačno na <strong>kockici na kraju</strong> (+2 kombo).</p>
+                  </div>
+                </div>
+
+                <div class="mehanika-stavka">
+                  <div class="mehanika-ikona">
+                    <div class="mini-taster-okvir">
+                      <div class="mini-taster" style="color: #e879f9;">S</div>
+                    </div>
+                  </div>
+                  <div class="mehanika-tekst">
+                    <h3>GLITCH TASTER (OD 3. REGIONA)</h3>
+                    <p>Izgleda kao običan, ali mu slovo blago glitchuje i na pola se <strong>promeni u drugo</strong>!</p>
+                  </div>
+                </div>
+
+                <div class="mehanika-stavka">
+                  <div class="mehanika-ikona">
+                    <div class="mini-taster-okvir trap">
+                      <div class="mini-taster trap-key">X</div>
+                    </div>
+                  </div>
+                  <div class="mehanika-tekst">
+                    <h3>ZAMKA X (OD 3. REGIONA)</h3>
+                    <p><strong>NE PRITISKAJ!</strong> Pusti ga da prođe kroz crvenu liniju za 100% i +1 kombo.</p>
                   </div>
                 </div>
               </div>
@@ -648,7 +684,7 @@
     }
 
     // =======================================================
-    // 2. PODEŠAVANJA REGIONA
+    // 2. PODEŠAVANJA REGIONA (1, 2, 3, 4)
     // =======================================================
     const REGIONS = {
       1: {
@@ -662,20 +698,54 @@
         frameW: 48,
         greyHalf: 24,
         yellowHalf: 13,
-        greenHalf: 5
+        greenHalf: 5,
+        runnerSpeed: 115,
+        scoreWeight: 1.0
       },
       2: {
         naziv: 'REGION 2: NOVI BEOGRAD',
         tezina: 'Težina: SREDNJE',
         boja: '#facc15',
-        trajanje: 20,
+        trajanje: 30,
         conveyorSpeed: 122,
         spawnMin: 1.1,
         spawnMax: 2.2,
         frameW: 36,
         greyHalf: 18,
         yellowHalf: 9,
-        greenHalf: 4
+        greenHalf: 4,
+        runnerSpeed: 115,
+        scoreWeight: 1.0
+      },
+      3: {
+        naziv: 'REGION 3: ZEMUNSKI KEJ',
+        tezina: 'Težina: TEŠKO',
+        boja: '#ef4444',
+        trajanje: 30,
+        conveyorSpeed: 150,
+        spawnMin: 0.78,
+        spawnMax: 1.48,
+        frameW: 32,
+        greyHalf: 16,
+        yellowHalf: 8,
+        greenHalf: 4,
+        runnerSpeed: 115,
+        scoreWeight: 1.0
+      },
+      4: {
+        naziv: 'REGION 4: FINIŠ NA TERAZIJAMA',
+        tezina: 'Težina: NEMOGUĆE',
+        boja: '#c084fc',
+        trajanje: 20,
+        conveyorSpeed: 192,
+        spawnMin: 0.46,
+        spawnMax: 0.84,
+        frameW: 30,
+        greyHalf: 15,
+        yellowHalf: 8,
+        greenHalf: 4,
+        runnerSpeed: 175,
+        scoreWeight: 1.5
       }
     };
 
@@ -764,7 +834,7 @@
     }
 
     // =======================================================
-    // 4. 32-BIT PIXEL ART POZADINE + PARK PRELAZ + ŠTAND ZA VODU
+    // 4. 32-BIT PIXEL ART POZADINE (R1, R2, R3, R4) + PARK PRELAZ
     // =======================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -780,14 +850,19 @@
     const HIT_LINE_X = 92;
 
     let isRunning = false;
+    let finishing = false;
+    let finishSlowdownTimer = 0;
+    let finishLinePostX = 0;
     let animationId = null;
     let lastTime = 0;
 
     let currentRegion = 1;
+    let prevRegion = 1;
+    let nextRegion = 2;
     let transitioning = false;
     let transitionSeamX = W + 160;
     let waterSplashed = false;
-    let bannerShownForR2 = false;
+    let bannerShownForNext = false;
 
     let totalWeight = 0;
     let totalChecks = 0;
@@ -795,10 +870,9 @@
     let timeLeft = 20;
     let scrollX = 0;
     let currentSpeed = 0;
-    const TARGET_SPEED = 115;
+    let targetSpeed = 115;
     const ACCEL = 70;
 
-    // COMBO SISTEM
     const COMBO_MAX_TIME = 4.5;
     let combo = 0;
     let comboTimer = 0;
@@ -808,11 +882,13 @@
     let shakeTimer = 0;
     let shakeMagnitude = 0;
 
+    let confettiParticles = [];
+
     function getComboColor(c) {
-      if (c >= 10) return '#c084fc'; // Ljubičasta
-      if (c >= 6)  return '#ef4444'; // Crvena
-      if (c >= 3)  return '#facc15'; // Žuta
-      return '#4ade80';              // Zelena
+      if (c >= 10) return '#c084fc';
+      if (c >= 6)  return '#ef4444';
+      if (c >= 3)  return '#facc15';
+      return '#4ade80';
     }
 
     function napraviSloj(width, height, drawFn) {
@@ -1060,10 +1136,125 @@
       }
     });
 
+    const farLayerR3 = napraviSloj(480, SIDEWALK_Y, (octx) => {
+      octx.fillStyle = '#15803d';
+      octx.fillRect(190, 96, 130, SIDEWALK_Y - 96);
+      octx.fillRect(215, 82, 80, 16);
+      octx.fillStyle = '#b45309';
+      octx.fillRect(244, 42, 22, 46);
+      octx.fillStyle = '#d97706';
+      octx.fillRect(246, 42, 14, 46);
+      octx.fillStyle = '#7c2d12';
+      octx.fillRect(241, 34, 28, 8);
+      octx.fillRect(248, 24, 14, 10);
+      octx.fillStyle = '#facc15';
+      octx.fillRect(254, 16, 2, 8);
+
+      octx.fillStyle = '#0284c7';
+      octx.fillRect(0, 126, 480, SIDEWALK_Y - 126);
+      octx.fillStyle = '#38bdf8';
+      for (let wx = 12; wx < 470; wx += 34) {
+        octx.fillRect(wx, 134, 14, 2);
+        octx.fillRect(wx + 10, 146, 18, 2);
+      }
+
+      for (const cx of [70, 380]) {
+        octx.fillStyle = '#f8fafc';
+        octx.fillRect(cx, 132, 22, 5);
+        octx.fillStyle = '#dc2626';
+        octx.fillRect(cx + 2, 137, 18, 2);
+        octx.fillStyle = '#334155';
+        octx.fillRect(cx + 9, 122, 2, 10);
+      }
+    });
+
+    const midLayerR3 = napraviSloj(480, SIDEWALK_Y, (octx) => {
+      crtajPixelZgradu(octx, 8,   102, 64, SIDEWALK_Y - 102, '#fca5a5', '#ef4444', '#ffffff', '#7c2d12', false);
+      crtajPixelZgradu(octx, 140, 108, 60, SIDEWALK_Y - 108, '#fde68a', '#eab308', '#ffffff', '#9a3412', false);
+      crtajPixelZgradu(octx, 290, 98,  68, SIDEWALK_Y - 98,  '#fdba74', '#ea580c', '#fff7ed', '#7c2d12', false);
+
+      octx.fillStyle = '#94a3b8';
+      octx.fillRect(0, SIDEWALK_Y - 10, 480, 3);
+      for (let ox = 0; ox < 480; ox += 16) {
+        octx.fillRect(ox, SIDEWALK_Y - 10, 3, 10);
+      }
+
+      for (const tx of [98, 240, 410]) {
+        octx.fillStyle = '#5c2d16';
+        octx.fillRect(tx - 3, SIDEWALK_Y - 34, 6, 34);
+        octx.fillStyle = '#15803d';
+        octx.fillRect(tx - 16, SIDEWALK_Y - 56, 32, 24);
+        octx.fillStyle = '#4ade80';
+        octx.fillRect(tx - 12, SIDEWALK_Y - 60, 24, 16);
+      }
+    });
+
+    const farLayerR4 = napraviSloj(480, SIDEWALK_Y, (octx) => {
+      const siluete = [
+        [0, 64, 58, '#1e293b'],
+        [62, 26, 46, '#0f172a'],
+        [114, 58, 66, '#334155'],
+        [188, 46, 54, '#1e293b'],
+        [250, 62, 68, '#334155'],
+        [326, 38, 52, '#0f172a'],
+        [386, 56, 94, '#1e293b']
+      ];
+      for (const [bx, by, bw, col] of siluete) {
+        octx.fillStyle = col;
+        octx.fillRect(bx, by, bw, SIDEWALK_Y - by);
+        octx.fillStyle = '#fde047';
+        for (let wy = by + 8; wy < SIDEWALK_Y - 14; wy += 10) {
+          for (let wx = bx + 6; wx < bx + bw - 8; wx += 9) {
+            if ((wx + wy) % 3 !== 0) octx.fillRect(wx, wy, 4, 5);
+          }
+        }
+      }
+      octx.fillStyle = '#ef4444';
+      octx.fillRect(83, 14, 4, 12);
+    });
+
+    const midLayerR4 = napraviSloj(480, SIDEWALK_Y, (octx) => {
+      crtajPixelZgradu(octx, 4,   58, 72, SIDEWALK_Y - 58, '#94a3b8', '#64748b', '#e2e8f0', '#334155', true);
+      crtajPixelZgradu(octx, 84,  48, 76, SIDEWALK_Y - 48, '#cbd5e1', '#94a3b8', '#ffffff', '#1e293b', true);
+      crtajPixelZgradu(octx, 170, 66, 68, SIDEWALK_Y - 66, '#78716c', '#57534e', '#fde68a', '#292524', false);
+      crtajPixelZgradu(octx, 248, 52, 74, SIDEWALK_Y - 52, '#94a3b8', '#475569', '#e2e8f0', '#1e293b', true);
+      crtajPixelZgradu(octx, 332, 62, 70, SIDEWALK_Y - 62, '#cbd5e1', '#64748b', '#ffffff', '#334155', false);
+      crtajPixelZgradu(octx, 410, 56, 70, SIDEWALK_Y - 56, '#64748b', '#334155', '#f8fafc', '#0f172a', true);
+
+      octx.fillStyle = '#334155';
+      octx.fillRect(0, SIDEWALK_Y - 12, 480, 3);
+      for (let ox = 0; ox < 480; ox += 14) {
+        octx.fillRect(ox, SIDEWALK_Y - 12, 2, 12);
+      }
+      const pubCols = ['#ef4444', '#38bdf8', '#facc15', '#22c55e', '#c084fc'];
+      for (let px = 8; px < 472; px += 16) {
+        octx.fillStyle = pubCols[(px / 16) % pubCols.length];
+        octx.fillRect(px, SIDEWALK_Y - 24, 8, 12);
+        octx.fillStyle = '#fbd3b0';
+        octx.fillRect(px + 1, SIDEWALK_Y - 30, 6, 6);
+      }
+    });
+
     function crtajSloj(layer, offset, y) {
       const off = Math.floor(offset) % layer.width;
       ctx.drawImage(layer, -off, y);
       ctx.drawImage(layer, layer.width - off, y);
+    }
+
+    function crtajRegionSlojeve(reg) {
+      if (reg === 1) {
+        crtajSloj(farLayerR1, scrollX * 0.22, 0);
+        crtajSloj(midLayerR1, scrollX * 0.62, 0);
+      } else if (reg === 2) {
+        crtajSloj(farLayerR2, scrollX * 0.22, 0);
+        crtajSloj(midLayerR2, scrollX * 0.62, 0);
+      } else if (reg === 3) {
+        crtajSloj(farLayerR3, scrollX * 0.22, 0);
+        crtajSloj(midLayerR3, scrollX * 0.62, 0);
+      } else {
+        crtajSloj(farLayerR4, scrollX * 0.22, 0);
+        crtajSloj(midLayerR4, scrollX * 0.62, 0);
+      }
     }
 
     function crtajParkGranicu(centerX) {
@@ -1166,31 +1357,41 @@
     }
 
     function crtajPozadinu() {
-      let blend = 0;
-      if (currentRegion === 2 && !transitioning) {
-        blend = 1;
-      } else if (transitioning) {
-        blend = Math.max(0, Math.min(1, (W - transitionSeamX) / W));
-      }
+      const aktivniNeboRegion = transitioning ? (transitionSeamX < W / 2 ? nextRegion : prevRegion) : currentRegion;
 
-      if (blend < 0.5) {
+      if (aktivniNeboRegion === 1) {
         ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, 45);
         ctx.fillStyle = '#60a5fa'; ctx.fillRect(0, 45, W, 40);
         ctx.fillStyle = '#93c5fd'; ctx.fillRect(0, 85, W, 38);
         ctx.fillStyle = '#bae6fd'; ctx.fillRect(0, 123, W, 22);
         ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 145, W, 19);
-      } else {
+      } else if (aktivniNeboRegion === 2) {
         ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, 0, W, 45);
         ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 45, W, 45);
         ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 90, W, 45);
         ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 135, W, 29);
+      } else if (aktivniNeboRegion === 3) {
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, W, 40);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 40, W, 40);
+        ctx.fillStyle = '#fdba74'; ctx.fillRect(0, 80, W, 42);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(0, 122, W, 42);
+      } else {
+        ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, W, 42);
+        ctx.fillStyle = '#312e81'; ctx.fillRect(0, 42, W, 42);
+        ctx.fillStyle = '#581c87'; ctx.fillRect(0, 84, W, 40);
+        ctx.fillStyle = '#9a3412'; ctx.fillRect(0, 124, W, 40);
       }
 
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(398, 18, 24, 24);
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(394, 22, 32, 16);
-      ctx.fillRect(402, 14, 16, 32);
+      if (aktivniNeboRegion !== 4) {
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(398, 18, 24, 24);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(394, 22, 32, 16);
+        ctx.fillRect(402, 14, 16, 32);
+      } else {
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(398, 24, 22, 22);
+      }
 
       crtajSloj(cloudsLayer, scrollX * 0.08, 0);
 
@@ -1201,8 +1402,7 @@
           ctx.beginPath();
           ctx.rect(0, 0, seam, SIDEWALK_Y);
           ctx.clip();
-          crtajSloj(farLayerR1, scrollX * 0.22, 0);
-          crtajSloj(midLayerR1, scrollX * 0.62, 0);
+          crtajRegionSlojeve(prevRegion);
           ctx.restore();
         }
         if (seam < W) {
@@ -1210,17 +1410,12 @@
           ctx.beginPath();
           ctx.rect(seam, 0, W - seam, SIDEWALK_Y);
           ctx.clip();
-          crtajSloj(farLayerR2, scrollX * 0.22, 0);
-          crtajSloj(midLayerR2, scrollX * 0.62, 0);
+          crtajRegionSlojeve(nextRegion);
           ctx.restore();
         }
         crtajParkGranicu(transitionSeamX);
-      } else if (currentRegion === 1) {
-        crtajSloj(farLayerR1, scrollX * 0.22, 0);
-        crtajSloj(midLayerR1, scrollX * 0.62, 0);
       } else {
-        crtajSloj(farLayerR2, scrollX * 0.22, 0);
-        crtajSloj(midLayerR2, scrollX * 0.62, 0);
+        crtajRegionSlojeve(currentRegion);
       }
 
       ctx.fillStyle = '#e2e8f0';
@@ -1243,7 +1438,7 @@
         ctx.fillRect(rx, ROAD_TOP + 23, 26, 2);
       }
 
-      if (currentRegion === 1) {
+      if (currentRegion === 1 && !transitioning) {
         const startLineX = Math.floor(110 - scrollX);
         if (startLineX > -80 && startLineX < W + 20) {
           for (let row = 0; row < 9; row++) {
@@ -1267,9 +1462,11 @@
         }
       }
 
-      if (currentRegion === 2 && !transitioning) {
-        const finishLineX = Math.floor(runner.x + 24 + timeLeft * TARGET_SPEED);
-        if (finishLineX > -40 && finishLineX < W + 40) {
+      if (currentRegion === 4) {
+        const finishLineX = finishing
+          ? Math.floor(finishLinePostX)
+          : Math.floor(runner.x + 24 + timeLeft * targetSpeed);
+        if (finishLineX > -50 && finishLineX < W + 40) {
           for (let row = 0; row < 9; row++) {
             ctx.fillStyle = row % 2 === 0 ? '#ffffff' : '#0f172a';
             ctx.fillRect(finishLineX, ROAD_TOP + row * 5, 5, 5);
@@ -1278,22 +1475,27 @@
           }
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(finishLineX + 3, SIDEWALK_Y - 56, 4, 56);
-          ctx.fillStyle = '#16a34a';
+          ctx.fillStyle = '#9333ea';
           ctx.fillRect(finishLineX - 16, SIDEWALK_Y - 70, 42, 14);
-          ctx.strokeStyle = '#ffffff';
+          ctx.strokeStyle = '#fde047';
           ctx.lineWidth = 1;
           ctx.strokeRect(finishLineX - 16, SIDEWALK_Y - 70, 42, 14);
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = '#fde047';
           ctx.font = 'bold 6px "Press Start 2P", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('CILJ', finishLineX + 5, SIDEWALK_Y - 62);
         }
       }
+
+      if (aktivniNeboRegion === 4) {
+        ctx.fillStyle = 'rgba(10, 8, 26, 0.22)';
+        ctx.fillRect(0, 0, W, BELT_TOP);
+      }
     }
 
     // =======================================================
-    // 5. 32-BIT PIXEL ART MARATONISTA + COMBO PRIKAZ LEVO
+    // 5. 32-BIT PIXEL ART MARATONISTA (IZRAZ I DRUGI VETAR)
     // =======================================================
     const runner = {
       x: 74,
@@ -1346,8 +1548,24 @@
 
     function crtajMaratonistu() {
       const rx = Math.floor(runner.x);
-      const bounce = (runner.frame !== 'idle' && runner.frameIndex % 2 === 0) ? -2 : 0;
+      const isTired = currentRegion === 3 && runner.frame !== 'idle';
+      const isTense = currentRegion === 2 && runner.frame !== 'idle';
+      const isSecondWind = currentRegion === 4 && runner.frame !== 'idle';
+
+      const bounce = (runner.frame !== 'idle' && runner.frameIndex % 2 === 0) ? (isTired ? -1 : -2) : (isTired ? 1 : 0);
       const topY = Math.floor(runner.footY - 54 + bounce);
+      const headShift = isTired ? 2 : 0;
+
+      if (isSecondWind) {
+        const off1 = (runner.frameIndex * 5) % 12;
+        ctx.fillStyle = 'rgba(192, 132, 252, 0.78)';
+        ctx.fillRect(rx - 14 - off1, topY + 12, 14, 2);
+        ctx.fillRect(rx - 18 + (off1 % 6), topY + 34, 16, 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.fillRect(rx - 20 - (off1 % 8), topY + 23, 18, 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.fillRect(rx - 10 - off1, topY + 44, 10, 2);
+      }
 
       ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
       ctx.fillRect(rx + 6, runner.footY, 24, 3);
@@ -1359,37 +1577,63 @@
       };
       const OL = '#1b1118';
 
-      px(11, 3, 14, 15, OL);
-      px(12, 4, 12, 13, runner.skinColor);
-      px(12, 14, 12, 3, runner.skinShade);
+      const hy = isTired ? 1 : 0;
+      px(11 + headShift, 3 + hy, 14, 15, OL);
+      px(12 + headShift, 4 + hy, 12, 13, runner.skinColor);
+      px(12 + headShift, 14 + hy, 12, 3, runner.skinShade);
 
-      px(20, 9, 3, 4, '#ffffff');
-      px(21, 9, 2, 4, '#0f172a');
-      px(20, 7, 3, 1, runner.hairColor);
+      if (isTired) {
+        px(17 + headShift, 12 + hy, 4, 2, '#f87171');
+        px(21 + headShift, 14 + hy, 3, 2, '#7f1d1d');
+      } else if (isTense) {
+        px(21 + headShift, 14 + hy, 2, 1, '#7c2d12');
+      }
 
-      px(10, 1, 15, 7, OL);
-      px(11, 2, 13, 5, runner.hairColor);
-      px(13, 2, 7, 2, runner.hairHi);
-      px(11, 6, 4, 7, runner.hairColor);
+      px(20 + headShift, 9 + hy, 3, 4, '#ffffff');
+      px(21 + headShift, 9 + hy, 2, 4, '#0f172a');
+      if (isTense || isTired || isSecondWind) {
+        px(19 + headShift, 7 + hy, 2, 1, runner.hairColor);
+        px(21 + headShift, 8 + hy, 2, 1, runner.hairColor);
+      } else {
+        px(20 + headShift, 7 + hy, 3, 1, runner.hairColor);
+      }
 
-      if (runner.headgearType === 'headband') {
-        px(10, 5, 15, 4, OL);
-        px(11, 6, 13, 2, runner.headgearColor);
+      px(10 + headShift, 1 + hy, 15, 7, OL);
+      px(11 + headShift, 2 + hy, 13, 5, runner.hairColor);
+      px(13 + headShift, 2 + hy, 7, 2, runner.hairHi);
+      px(11 + headShift, 6 + hy, 4, 7, runner.hairColor);
+
+      if (isSecondWind) {
+        px(10 + headShift, 5 + hy, 15, 4, OL);
+        px(11 + headShift, 6 + hy, 13, 2, '#c084fc');
+      } else if (runner.headgearType === 'headband') {
+        px(10 + headShift, 5 + hy, 15, 4, OL);
+        px(11 + headShift, 6 + hy, 13, 2, runner.headgearColor);
       } else if (runner.headgearType === 'cap') {
-        px(10, 1, 15, 5, OL);
-        px(11, 2, 13, 4, runner.headgearColor);
-        px(23, 4, 7, 3, OL);
-        px(23, 5, 6, 1, runner.headgearColor);
+        px(10 + headShift, 1 + hy, 15, 5, OL);
+        px(11 + headShift, 2 + hy, 13, 4, runner.headgearColor);
+        px(23 + headShift, 4 + hy, 7, 3, OL);
+        px(23 + headShift, 5 + hy, 6, 1, runner.headgearColor);
+      }
+
+      if (isTense || isTired) {
+        const dropOffset = (runner.frameIndex % 2) * 2;
+        px(15 + headShift, 7 + hy + dropOffset, 2, 3, '#38bdf8');
+        if (isTired) {
+          px(12 + headShift, 9 + hy - dropOffset, 2, 3, '#7dd3fc');
+          px(24 + headShift, 6 + hy + dropOffset, 2, 3, '#38bdf8');
+        }
       }
 
       px(15, 18, 6, 2, runner.skinShade);
 
-      px(11, 19, 14, 16, OL);
-      px(12, 20, 12, 14, runner.shirtColor);
-      px(12, 20, 3, 14, runner.shirtShade);
-      px(21, 20, 3, 13, runner.shirtHi);
-      px(15, 23, 8, 6, '#ffffff');
-      px(16, 25, 6, 2, '#1e293b');
+      const torsoShift = isTired ? 1 : 0;
+      px(11 + torsoShift, 19, 14, 16, OL);
+      px(12 + torsoShift, 20, 12, 14, runner.shirtColor);
+      px(12 + torsoShift, 20, 3, 14, runner.shirtShade);
+      px(21 + torsoShift, 20, 3, 13, runner.shirtHi);
+      px(15 + torsoShift, 23, 8, 6, '#ffffff');
+      px(16 + torsoShift, 25, 6, 2, '#1e293b');
 
       px(11, 34, 14, 7, OL);
       px(12, 35, 12, 5, runner.shortsColor);
@@ -1447,14 +1691,19 @@
       if (combo <= 0) return;
 
       const color = getComboColor(combo);
-      const rast = 1 + Math.min(combo, 12) * 0.045;
+      const rast = 1 + Math.min(combo, 12) * 0.055;
       const scale = rast + comboPop * 0.35;
-      const cx = 42;
-      const cy = 202;
+
+      const jx = comboPop > 0 ? (Math.random() - 0.5) * 5 * comboPop : 0;
+      const jy = comboPop > 0 ? (Math.random() - 0.5) * 5 * comboPop : 0;
+      const jRot = comboPop > 0 ? (Math.random() - 0.5) * 0.14 * comboPop : 0;
+
+      const cx = 42 + jx;
+      const cy = 200 + jy;
 
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(-0.18);
+      ctx.rotate(-0.18 + jRot);
       ctx.scale(scale, scale);
 
       ctx.font = 'bold 14px "Press Start 2P", monospace';
@@ -1482,14 +1731,14 @@
     }
 
     // =======================================================
-    // 6. CONVEYOR BELT (CEO BLJESAK + PARTIKLI)
+    // 6. CONVEYOR BELT (TAP, HOLD, GLITCH, X-ZAMKA)
     // =======================================================
     const KEYS = ['W', 'A', 'S', 'D'];
     const FRAME_H = 38;
     const KEY_SIZE = 28;
     const END_RECT_W = 10;
     const END_RECT_H = 24;
-    const END_RECT_TOL = 8;
+    const END_RECT_TOL = 10;
 
     let conveyorKeys = [];
     let particles = [];
@@ -1520,32 +1769,199 @@
       osc.stop(audioCtx.currentTime + trajanje);
     }
 
-    function spawnParticles(x, y, colors, baseCount = 16) {
-      const total = baseCount + Math.min(combo, 10) * 2;
+    function svirajPobeduIPubliku() {
+      if (!AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+
+      const note = [523.25, 659.25, 783.99, 1046.5];
+      note.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        const t = now + idx * 0.11;
+        const dur = idx === note.length - 1 ? 0.65 : 0.13;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.09, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      });
+
+      const bufferSize = Math.floor(audioCtx.sampleRate * 2.4);
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+
+      const crowdSrc = audioCtx.createBufferSource();
+      crowdSrc.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(850, now);
+      filter.frequency.linearRampToValueAtTime(1260, now + 0.5);
+      filter.frequency.linearRampToValueAtTime(940, now + 1.5);
+      filter.Q.value = 1.3;
+
+      const crowdGain = audioCtx.createGain();
+      crowdGain.gain.setValueAtTime(0.001, now);
+      crowdGain.gain.linearRampToValueAtTime(0.14, now + 0.25);
+      crowdGain.gain.setValueAtTime(0.13, now + 1.0);
+      crowdGain.gain.linearRampToValueAtTime(0.15, now + 1.35);
+      crowdGain.gain.exponentialRampToValueAtTime(0.001, now + 2.35);
+
+      crowdSrc.connect(filter);
+      filter.connect(crowdGain);
+      crowdGain.connect(audioCtx.destination);
+      crowdSrc.start(now);
+      crowdSrc.stop(now + 2.4);
+
+      [0.2, 0.55, 0.95].forEach((off, i) => {
+        const vOsc = audioCtx.createOscillator();
+        const vGain = audioCtx.createGain();
+        vOsc.type = 'triangle';
+        const base = 280 + i * 55;
+        vOsc.frequency.setValueAtTime(base, now + off);
+        vOsc.frequency.exponentialRampToValueAtTime(base * 1.45, now + off + 0.14);
+        vOsc.frequency.exponentialRampToValueAtTime(base * 1.1, now + off + 0.34);
+        vGain.gain.setValueAtTime(0.055, now + off);
+        vGain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.36);
+        vOsc.connect(vGain);
+        vGain.connect(audioCtx.destination);
+        vOsc.start(now + off);
+        vOsc.stop(now + off + 0.38);
+      });
+    }
+
+    function spawnConfetti() {
+      const cols = ['#fde047', '#4ade80', '#38bdf8', '#f472b6', '#c084fc', '#ffffff', '#ef4444'];
+      confettiParticles = [];
+      for (let i = 0; i < 120; i++) {
+        confettiParticles.push({
+          x: Math.random() * W,
+          y: -10 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 60,
+          vy: 45 + Math.random() * 85,
+          size: Math.random() > 0.5 ? 4 : 3,
+          color: cols[i % cols.length],
+          sway: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function spawnParticles(x, y, colors, baseCount = 12) {
+      const total = Math.max(1, Math.round(baseCount * 0.65) + Math.min(combo, 8));
       for (let i = 0; i < total; i++) {
         const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.5;
-        const speed = 45 + Math.random() * 85 + Math.min(combo, 8) * 4;
+        const speed = 40 + Math.random() * 75 + Math.min(combo, 8) * 3;
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 24,
-          size: Math.random() > 0.35 ? 4 : 3,
+          vy: Math.sin(angle) * speed - 20,
+          size: Math.random() > 0.65 ? 3 : 2,
           color: colors[Math.floor(Math.random() * colors.length)],
-          life: 0.65
+          life: 0.5
         });
       }
     }
 
     function spawnConveyorKey() {
       const cfg = REGIONS[currentRegion];
+
+      if (conveyorKeys.length > 0) {
+        const last = conveyorKeys[conveyorKeys.length - 1];
+        const lastRight = last.x + KEY_SIZE / 2 + last.holdLen + END_RECT_W;
+        if (lastRight > W - 38) {
+          spawnTimer = 0.25;
+          return;
+        }
+      }
+
       const key = KEYS[Math.floor(Math.random() * KEYS.length)];
-      const isHold = currentRegion >= 2 && Math.random() < 0.35;
-      const holdLen = isHold ? Math.floor(68 + Math.random() * 28) : 0;
+      let type = 'tap';
+      let holdLen = 0;
+      let targetKey = key;
+
+      if (currentRegion === 2) {
+        if (Math.random() < 0.32) {
+          type = 'hold';
+          holdLen = Math.floor(68 + Math.random() * 26);
+        }
+      } else if (currentRegion >= 3) {
+        const roll = Math.random();
+        if (roll < 0.24) {
+          type = 'hold';
+          holdLen = Math.floor((currentRegion === 4 ? 58 : 66) + Math.random() * 24);
+        } else if (roll < 0.48) {
+          type = 'glitch';
+          const ostala = KEYS.filter(k => k !== key);
+          targetKey = ostala[Math.floor(Math.random() * ostala.length)];
+        } else if (roll < 0.66) {
+          type = 'trap';
+          targetKey = 'X';
+        }
+      }
+
+      if (type === 'trap') {
+        const tightGapPx = cfg.frameW + 14;
+        const trapX = (conveyorKeys.length === 0 || (conveyorKeys[conveyorKeys.length - 1].x < W - tightGapPx))
+          ? W + 28 + tightGapPx
+          : W + 28;
+
+        if (trapX > W + 28) {
+          conveyorKeys.push({
+            key,
+            targetKey: key,
+            morphed: false,
+            type: 'tap',
+            holdLen: 0,
+            x: W + 28,
+            y: BELT_TOP + BELT_H / 2,
+            frameW: cfg.frameW,
+            greyHalf: cfg.greyHalf,
+            yellowHalf: cfg.yellowHalf,
+            greenHalf: cfg.greenHalf,
+            scoreWeight: cfg.scoreWeight,
+            startZone: null,
+            state: 'active',
+            fadeTimer: 0.45
+          });
+        }
+
+        conveyorKeys.push({
+          key: 'X',
+          targetKey: 'X',
+          morphed: false,
+          type: 'trap',
+          holdLen: 0,
+          x: trapX,
+          y: BELT_TOP + BELT_H / 2,
+          frameW: cfg.frameW,
+          greyHalf: cfg.greyHalf,
+          yellowHalf: cfg.yellowHalf,
+          greenHalf: cfg.greenHalf,
+          scoreWeight: cfg.scoreWeight,
+          startZone: null,
+          state: 'active',
+          fadeTimer: 0.45
+        });
+
+        spawnTimer = (trapX - (W + 28) + tightGapPx) / cfg.conveyorSpeed;
+        return;
+      }
 
       conveyorKeys.push({
         key,
-        type: isHold ? 'hold' : 'tap',
+        targetKey,
+        morphed: false,
+        type,
         holdLen,
         x: W + 28,
         y: BELT_TOP + BELT_H / 2,
@@ -1553,10 +1969,15 @@
         greyHalf: cfg.greyHalf,
         yellowHalf: cfg.yellowHalf,
         greenHalf: cfg.greenHalf,
+        scoreWeight: cfg.scoreWeight,
         startZone: null,
         state: 'active',
         fadeTimer: 0.45
       });
+
+      const baseWait = cfg.spawnMin + Math.random() * (cfg.spawnMax - cfg.spawnMin);
+      const extraHoldWait = type === 'hold' ? (holdLen + 45) / cfg.conveyorSpeed : 0;
+      spawnTimer = baseWait + extraHoldWait;
     }
 
     function izracunajHoldPoene(startZone, hitRect) {
@@ -1666,12 +2087,18 @@
         ctx.fillStyle = '#22c55e';
         ctx.fillRect(cx - item.greenHalf, fy, item.greenHalf * 2, FRAME_H);
 
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = item.type === 'trap' ? '#fca5a5' : '#ffffff';
         ctx.lineWidth = 1;
         ctx.strokeRect(fx + 0.5, fy + 0.5, item.frameW - 1, FRAME_H - 1);
 
         let keyBg = '#0f172a';
-        let keyBorder = item.type === 'hold' ? '#38bdf8' : '#f8fafc';
+        let keyBorder = '#f8fafc';
+        if (item.type === 'hold') keyBorder = '#38bdf8';
+        if (item.type === 'trap') {
+          keyBg = '#1a0808';
+          keyBorder = '#ef4444';
+        }
+
         if (item.state === 'perfect' || item.state === 'holding') {
           keyBg = '#16a34a';
           keyBorder = '#86efac';
@@ -1682,17 +2109,32 @@
           keyBg = '#475569';
           keyBorder = '#94a3b8';
         } else if (item.state === 'miss') {
-          keyBg = '#991b1b';
-          keyBorder = '#fca5a5';
+          keyBg = '#7f1d1d';
+          keyBorder = '#ef4444';
         }
 
-        crtajPikselKvadrat(cx, cy, KEY_SIZE, keyBg, keyBorder, 2);
+        const holdJx = item.state === 'holding' ? Math.round((Math.random() - 0.5) * 2.4) : 0;
+        const holdJy = item.state === 'holding' ? Math.round((Math.random() - 0.5) * 2.4) : 0;
+        crtajPikselKvadrat(cx + holdJx, cy + holdJy, KEY_SIZE, keyBg, keyBorder, 2);
 
-        ctx.fillStyle = '#ffffff';
+        let letterDx = 0;
+        let letterDy = 0;
+        if (item.type === 'glitch' && item.state === 'active' && !item.morphed && Math.random() < 0.35) {
+          letterDx = Math.random() > 0.5 ? 1 : -1;
+          letterDy = Math.random() > 0.5 ? 1 : 0;
+        }
+
         ctx.font = 'bold 11px "Press Start 2P", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(item.key, cx + 1, cy + 1);
+
+        if (item.type === 'glitch' && item.state === 'active' && !item.morphed && Math.random() < 0.25) {
+          ctx.fillStyle = '#c084fc';
+          ctx.fillText(item.key, cx + 1 - letterDx, cy + 1);
+        }
+
+        ctx.fillStyle = item.type === 'trap' ? '#ef4444' : '#ffffff';
+        ctx.fillText(item.key, cx + 1 + letterDx + holdJx, cy + 1 + letterDy + holdJy);
 
         ctx.restore();
       }
@@ -1704,7 +2146,7 @@
 
       for (const p of particles) {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / 0.65);
+        ctx.globalAlpha = Math.max(0, p.life / 0.5);
         const px = Math.floor(p.x);
         const py = Math.floor(p.y);
         ctx.fillStyle = '#0f172a';
@@ -1712,6 +2154,13 @@
         ctx.fillStyle = p.color;
         ctx.fillRect(px, py, p.size, p.size);
         ctx.restore();
+      }
+    }
+
+    function crtajKonfete() {
+      for (const c of confettiParticles) {
+        ctx.fillStyle = c.color;
+        ctx.fillRect(Math.floor(c.x), Math.floor(c.y), c.size, c.size);
       }
     }
 
@@ -1725,8 +2174,8 @@
         comboPop = 1.0;
         beltGlowColor = '#22c55e';
         beltGlowAlpha = Math.min(0.82, 0.32 + combo * 0.05);
-        shakeMagnitude = Math.min(4.5, 1.2 + combo * 0.35);
-        shakeTimer = 0.13;
+        shakeMagnitude = Math.min(1.6, 0.5 + combo * 0.12);
+        shakeTimer = 0.09;
       } else if (zona === 'yellow') {
         if (combo > 0) {
           comboTimer = COMBO_MAX_TIME;
@@ -1734,8 +2183,8 @@
         }
         beltGlowColor = '#facc15';
         beltGlowAlpha = Math.min(0.70, 0.25 + combo * 0.04);
-        shakeMagnitude = Math.min(3.0, 0.8 + combo * 0.25);
-        shakeTimer = 0.10;
+        shakeMagnitude = Math.min(1.1, 0.4 + combo * 0.08);
+        shakeTimer = 0.07;
       } else {
         combo = 0;
         comboTimer = 0;
@@ -1744,7 +2193,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (!isRunning || e.repeat) return;
+      if (!isRunning || finishing || e.repeat) return;
       const pritisnuto = CODE_TO_KEY[e.code];
       if (!pritisnuto) return;
       e.preventDefault();
@@ -1764,6 +2213,16 @@
 
       if (!kandidat) return;
 
+      if (kandidat.type === 'trap') {
+        totalChecks += kandidat.scoreWeight;
+        kandidat.state = 'miss';
+        primeniComboEfekat('miss');
+        currentSpeed = Math.max(45, currentSpeed - 40);
+        spawnParticles(kandidat.x, kandidat.y, ['#ef4444', '#f87171', '#dc2626'], 20);
+        svirajTon(130, 0.18, 'sawtooth', 0.10);
+        return;
+      }
+
       if (kandidat.key === pritisnuto && minDist <= kandidat.greyHalf) {
         let zone = 'grey';
         let w = 0.3;
@@ -1772,7 +2231,7 @@
         let resState = 'ok';
         const jacina = Math.min(0.18, 0.08 + combo * 0.008);
 
-        if (minDist <= kandidat.greenHalf) {
+        if (minDist <= kandidat.greenHalf + 2.5) {
           zone = 'green';
           w = 1.0;
           pColors = ['#22c55e', '#4ade80', '#86efac', '#ffffff'];
@@ -1787,26 +2246,22 @@
         }
 
         if (kandidat.type === 'hold') {
+          primeniComboEfekat(zone);
           kandidat.state = 'holding';
           kandidat.startZone = zone;
-          if (zone === 'green' || zone === 'yellow') {
-            if (combo > 0) comboTimer = COMBO_MAX_TIME;
-            beltGlowColor = zone === 'green' ? '#22c55e' : '#facc15';
-            beltGlowAlpha = Math.min(0.65, 0.25 + combo * 0.04);
-          }
           spawnParticles(kandidat.x, kandidat.y, pColors, 16);
           svirajTon(tone, 0.08, 'square', jacina);
         } else {
           primeniComboEfekat(zone);
-          totalChecks++;
-          totalWeight += w;
+          totalChecks += kandidat.scoreWeight;
+          totalWeight += w * kandidat.scoreWeight;
           kandidat.state = resState;
-          if (w >= 0.6) currentSpeed = Math.min(TARGET_SPEED + 30, currentSpeed + (w === 1.0 ? 18 : 8));
+          if (w >= 0.6) currentSpeed = Math.min(targetSpeed + 30, currentSpeed + (w === 1.0 ? 18 : 8));
           spawnParticles(kandidat.x, kandidat.y, pColors, 18);
           svirajTon(tone, 0.09, 'square', jacina);
         }
       } else {
-        totalChecks++;
+        totalChecks += kandidat.scoreWeight;
         kandidat.state = 'miss';
         primeniComboEfekat('miss');
         currentSpeed = Math.max(45, currentSpeed - 35);
@@ -1816,7 +2271,7 @@
     });
 
     window.addEventListener('keyup', (e) => {
-      if (!isRunning) return;
+      if (!isRunning || finishing) return;
       const otpusteno = CODE_TO_KEY[e.code];
       if (!otpusteno) return;
 
@@ -1826,13 +2281,13 @@
           const hitRect = Math.abs(rectCenterX - HIT_LINE_X) <= END_RECT_TOL;
           const pts = izracunajHoldPoene(item.startZone, hitRect);
 
-          totalChecks++;
-          totalWeight += pts;
+          totalChecks += item.scoreWeight;
+          totalWeight += pts * item.scoreWeight;
 
           if (hitRect) {
             primeniComboEfekat('green');
             item.state = pts >= 0.85 ? 'perfect' : 'good';
-            currentSpeed = Math.min(TARGET_SPEED + 30, currentSpeed + 18);
+            currentSpeed = Math.min(targetSpeed + 30, currentSpeed + 18);
             spawnParticles(HIT_LINE_X, item.y, ['#22c55e', '#4ade80', '#fde047', '#ffffff'], 22);
             svirajTon(700 + Math.min(combo, 15) * 32, 0.09, 'square', Math.min(0.18, 0.08 + combo * 0.008));
           } else {
@@ -1847,6 +2302,7 @@
 
     function zavrsiTrku() {
       isRunning = false;
+      finishing = false;
       runner.frame = 'idle';
       combo = 0;
       comboTimer = 0;
@@ -1874,17 +2330,64 @@
     function update(dt) {
       const cfg = REGIONS[currentRegion];
 
+      for (const c of confettiParticles) {
+        c.sway += dt * 4;
+        c.x += (c.vx + Math.sin(c.sway) * 24) * dt;
+        c.y += c.vy * dt;
+        if (c.y > H + 10) c.y = -8;
+      }
+
+      if (finishing) {
+        currentSpeed = Math.max(0, currentSpeed - 68 * dt);
+        scrollX += currentSpeed * dt;
+        finishLinePostX -= currentSpeed * dt;
+
+        if (currentSpeed < 12) {
+          runner.frame = 'idle';
+        } else {
+          runner.frame = 'run';
+          const stepInterval = Math.max(0.08, 0.24 - (currentSpeed / targetSpeed) * 0.14);
+          runner.frameTimer += dt;
+          if (runner.frameTimer >= stepInterval) {
+            runner.frameTimer = 0;
+            runner.frameIndex = (runner.frameIndex + 1) % 4;
+          }
+        }
+
+        for (const p of particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 120 * dt;
+          p.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+        if (beltGlowAlpha > 0) beltGlowAlpha = Math.max(0, beltGlowAlpha - 3.2 * dt);
+
+        finishSlowdownTimer -= dt;
+        if (finishSlowdownTimer <= 0) {
+          zavrsiTrku();
+        }
+        return;
+      }
+
       if (!transitioning) {
         timeLeft -= dt;
         if (timeLeft <= 0) {
           timeLeft = 0;
-          if (currentRegion === 1) {
+          if (currentRegion < 4) {
             transitioning = true;
+            prevRegion = currentRegion;
+            nextRegion = currentRegion + 1;
             transitionSeamX = W + 150;
             waterSplashed = false;
-            bannerShownForR2 = false;
+            bannerShownForNext = false;
           } else {
-            zavrsiTrku();
+            finishing = true;
+            finishSlowdownTimer = 2.8;
+            finishLinePostX = runner.x + 24;
+            conveyorKeys = [];
+            spawnConfetti();
+            svirajPobeduIPubliku();
             return;
           }
         }
@@ -1897,23 +2400,24 @@
           svirajTon(540, 0.08, 'triangle', 0.09);
         }
 
-        if (!bannerShownForR2 && transitionSeamX <= runner.x) {
-          bannerShownForR2 = true;
-          prikaziRegionBanner(2);
+        if (!bannerShownForNext && transitionSeamX <= runner.x) {
+          bannerShownForNext = true;
+          currentRegion = nextRegion;
+          timeLeft = REGIONS[nextRegion].trajanje;
+          targetSpeed = REGIONS[nextRegion].runnerSpeed;
+          spawnTimer = 0;
+          prikaziRegionBanner(nextRegion);
         }
 
-        if (transitionSeamX <= -120 && conveyorKeys.length === 0) {
+        if (transitionSeamX <= -100) {
           transitioning = false;
-          currentRegion = 2;
-          timeLeft = REGIONS[2].trajanje;
-          spawnTimer = 1.2;
         }
       }
 
-      if (currentSpeed < TARGET_SPEED) {
-        currentSpeed = Math.min(TARGET_SPEED, currentSpeed + ACCEL * dt);
-      } else if (currentSpeed > TARGET_SPEED) {
-        currentSpeed = Math.max(TARGET_SPEED, currentSpeed - 30 * dt);
+      if (currentSpeed < targetSpeed) {
+        currentSpeed = Math.min(targetSpeed, currentSpeed + ACCEL * dt);
+      } else if (currentSpeed > targetSpeed) {
+        currentSpeed = Math.max(targetSpeed, currentSpeed - 30 * dt);
       }
 
       scrollX += currentSpeed * dt;
@@ -1924,7 +2428,7 @@
       if (comboPop > 0) comboPop = Math.max(0, comboPop - 4.5 * dt);
       if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
-      if (combo > 0 && !transitioning) {
+      if (combo > 0 && (!transitioning || bannerShownForNext)) {
         comboTimer -= dt;
         if (comboTimer <= 0) {
           combo = 0;
@@ -1944,7 +2448,7 @@
         runner.frame = 'idle';
       } else {
         runner.frame = 'run';
-        const stepInterval = Math.max(0.10, 0.24 - (currentSpeed / TARGET_SPEED) * 0.14);
+        const stepInterval = Math.max(0.08, 0.24 - (currentSpeed / targetSpeed) * 0.14);
         runner.frameTimer += dt;
         if (runner.frameTimer >= stepInterval) {
           runner.frameTimer = 0;
@@ -1952,33 +2456,51 @@
         }
       }
 
-      if (!transitioning) {
+      if (!transitioning || transitionSeamX <= runner.x + 150) {
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnConveyorKey();
-          spawnTimer = cfg.spawnMin + Math.random() * (cfg.spawnMax - cfg.spawnMin);
         }
       }
 
       for (const item of conveyorKeys) {
         item.x -= cfg.conveyorSpeed * dt;
 
-        if (item.state === 'active' && item.x < HIT_LINE_X - item.greyHalf) {
-          item.state = 'miss';
-          totalChecks++;
-          primeniComboEfekat('miss');
-          currentSpeed = Math.max(45, currentSpeed - 30);
-          spawnParticles(item.x, item.y, ['#ef4444', '#f87171', '#dc2626'], 16);
-          svirajTon(140, 0.14, 'sawtooth', 0.09);
+        if (item.type === 'glitch' && !item.morphed && item.x <= 240) {
+          item.morphed = true;
+          item.key = item.targetKey;
+          spawnParticles(item.x, item.y, ['#c084fc', '#e879f9', '#a855f7', '#ffffff'], 16);
+          svirajTon(580, 0.06, 'triangle', 0.07);
+        }
+
+        const coyotePx = item.type === 'trap' ? 0 : cfg.conveyorSpeed * 0.055;
+        if (item.state === 'active' && item.x < HIT_LINE_X - item.greyHalf - coyotePx) {
+          if (item.type === 'trap') {
+            item.state = 'perfect';
+            totalChecks += item.scoreWeight;
+            totalWeight += 1.0 * item.scoreWeight;
+            primeniComboEfekat('green');
+            spawnParticles(HIT_LINE_X, item.y, ['#22c55e', '#4ade80', '#ffffff'], 16);
+            svirajTon(680 + Math.min(combo, 15) * 32, 0.08, 'square', Math.min(0.18, 0.08 + combo * 0.008));
+          } else {
+            item.state = 'miss';
+            totalChecks += item.scoreWeight;
+            primeniComboEfekat('miss');
+            currentSpeed = Math.max(45, currentSpeed - 30);
+            spawnParticles(item.x, item.y, ['#ef4444', '#f87171', '#dc2626'], 16);
+            svirajTon(140, 0.14, 'sawtooth', 0.09);
+          }
         } else if (item.state === 'holding') {
           const rectCenterX = item.x + KEY_SIZE / 2 - 2 + item.holdLen;
-          if (Math.random() < 0.45) {
-            spawnParticles(HIT_LINE_X, item.y, ['#38bdf8', '#4ade80', '#ffffff'], 3);
+          shakeMagnitude = Math.max(shakeMagnitude, 0.45);
+          shakeTimer = Math.max(shakeTimer, 0.04);
+          if (Math.random() < 0.20) {
+            spawnParticles(HIT_LINE_X, item.y, ['#38bdf8', '#4ade80', '#ffffff'], 1);
           }
           if (rectCenterX < HIT_LINE_X - END_RECT_TOL) {
             const pts = izracunajHoldPoene(item.startZone, false);
-            totalChecks++;
-            totalWeight += pts;
+            totalChecks += item.scoreWeight;
+            totalWeight += pts * item.scoreWeight;
             item.state = pts >= 0.6 ? 'good' : 'ok';
             if (combo > 0) comboTimer = COMBO_MAX_TIME;
             spawnParticles(HIT_LINE_X, item.y, ['#94a3b8', '#facc15'], 14);
@@ -1999,17 +2521,18 @@
 
     function render() {
       ctx.clearRect(0, 0, W, H);
+      crtajPozadinu();
+      crtajMaratonistu();
       ctx.save();
       if (shakeTimer > 0) {
         const dx = (Math.random() - 0.5) * 2 * shakeMagnitude;
         const dy = (Math.random() - 0.5) * 2 * shakeMagnitude;
         ctx.translate(Math.round(dx), Math.round(dy));
       }
-      crtajPozadinu();
-      crtajMaratonistu();
-      crtajCombo();
       crtajConveyorBelt();
       ctx.restore();
+      crtajKonfete();
+      crtajCombo();
     }
 
     function gameLoop(timestamp) {
@@ -2033,10 +2556,15 @@
       if (noviIzgled) randomizujTrkaca();
 
       currentRegion = 1;
+      prevRegion = 1;
+      nextRegion = 2;
       transitioning = false;
+      finishing = false;
+      finishSlowdownTimer = 0;
+      confettiParticles = [];
       transitionSeamX = W + 160;
       waterSplashed = false;
-      bannerShownForR2 = false;
+      bannerShownForNext = false;
 
       combo = 0;
       comboTimer = 0;
@@ -2048,6 +2576,7 @@
       totalChecks = 0;
       poslednjiProcenat = 0;
       timeLeft = REGIONS[1].trajanje;
+      targetSpeed = REGIONS[1].runnerSpeed;
       scrollX = 0;
       currentSpeed = 0;
       beltScroll = 0;
