@@ -45,7 +45,30 @@
       image-rendering: crisp-edges;
       background: #60a5fa;
     }
+#crt-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.24) 2px,
+          rgba(0, 0, 0, 0.24) 4px
+        ),
+        radial-gradient(
+          ellipse at center,
+          rgba(0, 0, 0, 0) 60%,
+          rgba(0, 0, 0, 0.38) 100%
+        );
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.35);
+    }
 
+    #crt-overlay.crt-off {
+      display: none;
+    }
     .game-overlay {
       position: absolute;
       inset: 0;
@@ -239,6 +262,7 @@
       <div id="game-shell">
         <div id="game-viewport">
           <canvas id="gameCanvas" width="480" height="270"></canvas>
+          <div id="crt-overlay"></div>
           <div id="ekran-poruka"></div>
 
           <div id="start-overlay" class="game-overlay">
@@ -284,6 +308,9 @@
               <path d="M6 7h12v2h2v7h-3v-2h-2v2H9v-2H7v2H4V9h2V7zm2 3v2H6v2h2v2h2v-2h2v-2h-2v-2H8zm7 1v2h2v-2h-2zm2 2v2h2v-2h-2z"/>
             </svg>
             KONTROLE
+          </button>
+          <button type="button" id="btn-crt-toggle" class="taskbar-btn" onclick="toggleCRT()">
+            CRT: ON
           </button>
         </div>
       </div>
@@ -512,6 +539,8 @@
       const ok = await sacuvajRezultat(ulogovani, poslednjiProcenat);
       if (ok) {
         btnLeaderboardAkcija.textContent = 'DODATO U LEADERBOARD!';
+        spawnKonfeti(70);
+        pokreniAnimacijuEfekata();
       } else {
         btnLeaderboardAkcija.disabled = false;
         btnLeaderboardAkcija.textContent = 'DODAJ U LEADERBOARD';
@@ -950,7 +979,7 @@
     }
 
     // =======================================================
-    // 5. CONVEYOR BELT + SIVO-ŽUTO-ZELENI OKVIR
+    // 5. CONVEYOR BELT + SIVO-ŽUTO-ZELENI OKVIR + EFEKTI
     // =======================================================
     const KEYS = ['W', 'A', 'S', 'D'];
     const CONVEYOR_SPEED = 115;
@@ -965,10 +994,27 @@
     let spawnTimer = 1.2;
     let beltScroll = 0;
 
-    // NOVO: efekti pogotka, bljesak linije i 8-bit zvuk
+    // Efekti, kombo i 8-bit zvuk
     const CODE_TO_KEY = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D' };
     let hitEffects = [];
     let lineFlash = 0;
+
+    let combo = 0;
+    let maxCombo = 0;
+    const ADRENALINE_COMBO = 10;
+
+    let particles = [];
+    let hitRings = [];
+    let confetti = [];
+    let runnerGhosts = [];
+    let speedLines = [];
+    let ghostSpawnTimer = 0;
+    let lastStepIndex = -1;
+
+    let shakeTimer = 0;
+    let shakeIntensity = 0;
+    let missFlashTimer = 0;
+    let ciljKonfetiIspaljeni = false;
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
@@ -991,8 +1037,290 @@
       osc.stop(audioCtx.currentTime + trajanje);
     }
 
+    // Skočni tekstovi iznad trkača (menjaju boju i veličinu s kombom)
     function dodajEfekat(tekst, boja) {
-      hitEffects.push({ tekst, boja, x: HIT_LINE_X, y: BELT_TOP - 8, life: 0.6 });
+      let scale = 1;
+      let prikazBoja = boja;
+      if (combo >= 20) {
+        scale = 1.35;
+        prikazBoja = '#f472b6';
+      } else if (combo >= ADRENALINE_COMBO) {
+        scale = 1.2;
+        prikazBoja = '#38bdf8';
+      } else if (combo >= 5) {
+        scale = 1.1;
+      }
+
+      hitEffects.push({
+        tekst,
+        boja: prikazBoja,
+        x: runner.x + 18 + (Math.random() * 10 - 5),
+        y: runner.footY - 62,
+        vy: -56,
+        life: 0.72,
+        maxLife: 0.72,
+        scale
+      });
+    }
+
+    function pokreniPotres(jacina = 3, trajanje = 0.16) {
+      shakeIntensity = jacina;
+      shakeTimer = trajanje;
+      missFlashTimer = 0.18;
+    }
+
+    // Prašina ispod patika
+    function spawnPrasina() {
+      const boje = ['#cbd5e1', '#94a3b8', '#e2e8f0'];
+      for (let i = 0; i < 4; i++) {
+        particles.push({
+          x: runner.x + 10 + Math.random() * 8,
+          y: runner.footY - 2 + Math.random() * 2,
+          vx: -25 - Math.random() * 35,
+          vy: -10 - Math.random() * 18,
+          size: Math.random() < 0.5 ? 2 : 3,
+          boja: boje[Math.floor(Math.random() * boje.length)],
+          life: 0.28 + Math.random() * 0.14,
+          maxLife: 0.42,
+          gravity: 35
+        });
+      }
+    }
+
+    // Prsten iskrica na crvenoj hit-liniji
+    function spawnIskrice(boja, broj = 14) {
+      const cy = BELT_TOP + BELT_H / 2;
+      hitRings.push({
+        x: HIT_LINE_X,
+        y: cy,
+        radius: 6,
+        maxRadius: 24,
+        boja,
+        life: 0.25,
+        maxLife: 0.25
+      });
+
+      for (let i = 0; i < broj; i++) {
+        const ugao = (Math.PI * 2 * i) / broj + Math.random() * 0.3;
+        const brzina = 35 + Math.random() * 55;
+        particles.push({
+          x: HIT_LINE_X,
+          y: cy,
+          vx: Math.cos(ugao) * brzina,
+          vy: Math.sin(ugao) * brzina,
+          size: 2,
+          boja,
+          life: 0.32 + Math.random() * 0.15,
+          maxLife: 0.47,
+          gravity: 90
+        });
+      }
+    }
+
+    // Konfeti za cilj i novi rekord
+    function spawnKonfeti(broj = 55) {
+      const boje = ['#facc15', '#4ade80', '#38bdf8', '#f472b6', '#fb923c', '#ffffff'];
+      for (let i = 0; i < broj; i++) {
+        confetti.push({
+          x: Math.random() * W,
+          y: -10 - Math.random() * 50,
+          vx: (Math.random() - 0.5) * 60,
+          vy: 45 + Math.random() * 65,
+          w: Math.random() < 0.5 ? 3 : 4,
+          h: 2,
+          boja: boje[Math.floor(Math.random() * boje.length)],
+          phase: Math.random() * Math.PI * 2,
+          life: 2.8 + Math.random() * 1.2
+        });
+      }
+    }
+
+    function imaAktivnihEfekata() {
+      return (
+        confetti.length > 0 ||
+        particles.length > 0 ||
+        hitRings.length > 0 ||
+        hitEffects.length > 0 ||
+        shakeTimer > 0 ||
+        missFlashTimer > 0
+      );
+    }
+
+    function pokreniAnimacijuEfekata() {
+      if (isRunning) return;
+      if (animationId) cancelAnimationFrame(animationId);
+      lastTime = performance.now();
+      animationId = requestAnimationFrame(gameLoop);
+    }
+
+    function azurirajEfekte(dt) {
+      if (lineFlash > 0) lineFlash -= dt;
+      if (shakeTimer > 0) shakeTimer -= dt;
+      if (missFlashTimer > 0) missFlashTimer -= dt;
+
+      for (const ef of hitEffects) {
+        ef.y += ef.vy * dt;
+        ef.vy += 85 * dt;
+        ef.life -= dt;
+      }
+      hitEffects = hitEffects.filter(ef => ef.life > 0);
+
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += p.gravity * dt;
+        p.life -= dt;
+      }
+      particles = particles.filter(p => p.life > 0);
+
+      for (const r of hitRings) {
+        r.life -= dt;
+        const t = 1 - Math.max(0, r.life / r.maxLife);
+        r.radius = 6 + (r.maxRadius - 6) * t;
+      }
+      hitRings = hitRings.filter(r => r.life > 0);
+
+      for (const c of confetti) {
+        c.phase += dt * 7;
+        c.x += (c.vx + Math.sin(c.phase) * 24) * dt;
+        c.y += c.vy * dt;
+        c.life -= dt;
+      }
+      confetti = confetti.filter(c => c.life > 0 && c.y < H + 10);
+
+      // Adrenalin mod (10+ kombo): ghost trail i speed lines
+      const adrenalin = isRunning && combo >= ADRENALINE_COMBO;
+      if (adrenalin) {
+        ghostSpawnTimer -= dt;
+        if (ghostSpawnTimer <= 0) {
+          runnerGhosts.push({
+            x: runner.x,
+            footY: runner.footY,
+            frameIndex: runner.frameIndex,
+            life: 0.24,
+            maxLife: 0.24
+          });
+          ghostSpawnTimer = 0.055;
+        }
+
+        if (speedLines.length < 14 && Math.random() < 0.65) {
+          const gornjaIvica = Math.random() < 0.5;
+          speedLines.push({
+            x: W + 10,
+            y: gornjaIvica ? (6 + Math.random() * 26) : (BELT_TOP - 28 + Math.random() * 22),
+            len: 18 + Math.random() * 26,
+            speed: 360 + Math.random() * 140
+          });
+        }
+      }
+
+      for (const g of runnerGhosts) {
+        g.x -= currentSpeed * 0.55 * dt;
+        g.life -= dt;
+      }
+      runnerGhosts = runnerGhosts.filter(g => g.life > 0);
+
+      for (const sl of speedLines) {
+        sl.x -= sl.speed * dt;
+      }
+      speedLines = speedLines.filter(sl => sl.x + sl.len > 0);
+    }
+
+    function crtajEfekteIzaTrkaca() {
+      // Neonska aura u Adrenalin modu
+      if (isRunning && combo >= ADRENALINE_COMBO) {
+        const pulse = Math.sin(performance.now() * 0.015) * 2;
+        const rx = Math.floor(runner.x);
+        const topY = Math.floor(runner.footY - 54);
+        ctx.save();
+        ctx.fillStyle = combo >= 20 ? 'rgba(244, 114, 182, 0.28)' : 'rgba(56, 189, 248, 0.28)';
+        ctx.fillRect(rx + 4 - pulse, topY - 2, 28 + pulse * 2, 56);
+        ctx.strokeStyle = combo >= 20 ? '#f472b6' : '#38bdf8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rx + 4.5 - pulse, topY - 1.5, 27 + pulse * 2, 55);
+        ctx.restore();
+      }
+
+      // Ghost trail (poluprovidne siluete trkača)
+      for (const g of runnerGhosts) {
+        const alpha = (g.life / g.maxLife) * 0.42;
+        const gx = Math.floor(g.x);
+        const bounce = (g.frameIndex % 2 === 0) ? -2 : 0;
+        const gy = Math.floor(g.footY - 54 + bounce);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = combo >= 20 ? '#f472b6' : '#38bdf8';
+        ctx.fillRect(gx + 11, gy + 2, 14, 15);
+        ctx.fillRect(gx + 11, gy + 19, 14, 21);
+        ctx.fillRect(gx + 11, gy + 40, 5, 12);
+        ctx.fillRect(gx + 19, gy + 40, 5, 12);
+        ctx.restore();
+      }
+    }
+
+    function crtajEfekteIspred() {
+      // Čestice (prašina i iskrice)
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.boja;
+        ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+        ctx.restore();
+      }
+
+      // Prsten iskrica na hit-liniji
+      for (const r of hitRings) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, r.life / r.maxLife);
+        ctx.strokeStyle = r.boja;
+        ctx.lineWidth = 2;
+        const d = Math.floor(r.radius * 2);
+        ctx.strokeRect(Math.floor(r.x - r.radius), Math.floor(r.y - r.radius), d, d);
+        ctx.restore();
+      }
+
+      // Speed lines po ivicama
+      if (speedLines.length > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        for (const sl of speedLines) {
+          ctx.fillRect(Math.floor(sl.x), Math.floor(sl.y), Math.floor(sl.len), 1);
+        }
+        ctx.restore();
+      }
+
+      // Skočni tekstovi ocena
+      for (const ef of hitEffects) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (ef.life / ef.maxLife) * 1.4);
+        const fontSize = Math.round(7 * ef.scale);
+        ctx.font = `bold ${fontSize}px "Press Start 2P", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(ef.tekst, Math.floor(ef.x) + 1, Math.floor(ef.y) + 1);
+        ctx.fillStyle = ef.boja;
+        ctx.fillText(ef.tekst, Math.floor(ef.x), Math.floor(ef.y));
+        ctx.restore();
+      }
+
+      // Konfeti
+      for (const c of confetti) {
+        ctx.fillStyle = c.boja;
+        ctx.fillRect(Math.floor(c.x), Math.floor(c.y), c.w, c.h);
+      }
+
+      // Crveni bljesak okvira kod greške
+      if (missFlashTimer > 0) {
+        const alpha = (missFlashTimer / 0.18) * 0.45;
+        ctx.save();
+        ctx.fillStyle = `rgba(239, 68, 68, ${alpha * 0.35})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, W - 6, H - 6);
+        ctx.restore();
+      }
     }
 
     function spawnConveyorKey() {
@@ -1054,7 +1382,6 @@
         const fx = cx - FRAME_W / 2;
         const fy = cy - FRAME_H / 2;
 
-        // IZMENJENO: fade animacija za pogođene i promašene tastere
         ctx.save();
         if (item.state !== 'active') {
           ctx.globalAlpha = Math.max(0, item.fadeTimer / 0.45);
@@ -1094,23 +1421,10 @@
         ctx.restore();
       }
 
-      // IZMENJENO: bljesak crvene linije na pritisak
       ctx.fillStyle = lineFlash > 0 ? '#ffffff' : '#ef4444';
       ctx.fillRect(HIT_LINE_X - 1, BELT_TOP + 2, 2, BELT_H - 4);
       ctx.fillStyle = lineFlash > 0 ? '#fef08a' : '#fca5a5';
       ctx.fillRect(HIT_LINE_X, BELT_TOP + 2, 1, BELT_H - 4);
-
-      // NOVO: lebdeći tekstovi (SAVRŠENO / DOBRO / OK / GREŠKA / PROMAŠAJ)
-      for (const ef of hitEffects) {
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, ef.life / 0.6);
-        ctx.fillStyle = ef.boja;
-        ctx.font = 'bold 7px "Press Start 2P", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ef.tekst, ef.x, ef.y);
-        ctx.restore();
-      }
     }
 
     function crtajHUD() {
@@ -1128,6 +1442,19 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('TAČNOST: ' + procenat + '%', 16, 22);
 
+      // Combo & Adrenalin brojač na sredini vrha
+      if (combo >= 2) {
+        const adrenalin = combo >= ADRENALINE_COMBO;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(W / 2 - 58, 10, 116, 22);
+        ctx.strokeStyle = adrenalin ? '#38bdf8' : '#facc15';
+        ctx.strokeRect(W / 2 - 57.5, 10.5, 115, 21);
+
+        ctx.fillStyle = adrenalin ? '#38bdf8' : '#4ade80';
+        ctx.textAlign = 'center';
+        ctx.fillText(adrenalin ? `ADRENALIN x${combo}` : `COMBO x${combo}`, W / 2, 22);
+      }
+
       ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
       ctx.fillRect(W - 110, 10, 100, 22);
       ctx.strokeStyle = '#ffffff';
@@ -1139,9 +1466,25 @@
     }
 
     // =======================================================
-    // 6. KONTROLE TASTATURE I GLAVNA PETLJA
+    // 6. KONTROLE TASTATURE, CRT FILTER I GLAVNA PETLJA
     // =======================================================
-    // IZMENJENO: radi i na ćirilici, blokira držanje tastera, menja brzinu i pušta zvuk
+    function toggleCRT() {
+      const overlay = document.getElementById('crt-overlay');
+      const btn = document.getElementById('btn-crt-toggle');
+      const isOff = overlay.classList.toggle('crt-off');
+      btn.textContent = isOff ? 'CRT: OFF' : 'CRT: ON';
+      localStorage.setItem('crtFilter', isOff ? 'off' : 'on');
+    }
+
+    (function initCRT() {
+      if (localStorage.getItem('crtFilter') === 'off') {
+        const overlay = document.getElementById('crt-overlay');
+        const btn = document.getElementById('btn-crt-toggle');
+        if (overlay) overlay.classList.add('crt-off');
+        if (btn) btn.textContent = 'CRT: OFF';
+      }
+    })();
+
     window.addEventListener('keydown', (e) => {
       if (!isRunning || e.repeat) return;
       const pritisnuto = CODE_TO_KEY[e.code];
@@ -1165,25 +1508,35 @@
       totalChecks++;
       if (kandidat.key === pritisnuto) {
         kandidat.state = 'hit';
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+
+        const pitchBonus = Math.min(220, combo * 14);
         if (minDist <= GREEN_HALF) {
           totalWeight += 1.0;
-          currentSpeed = Math.min(TARGET_SPEED + 35, currentSpeed + 18);
+          currentSpeed = Math.min(TARGET_SPEED + 42, currentSpeed + 18);
           dodajEfekat('SAVRŠENO!', '#4ade80');
-          svirajTon(660, 0.08);
+          spawnIskrice('#4ade80', 18);
+          svirajTon(660 + pitchBonus, 0.08);
         } else if (minDist <= YELLOW_HALF) {
           totalWeight += 0.6;
-          currentSpeed = Math.min(TARGET_SPEED + 15, currentSpeed + 8);
+          currentSpeed = Math.min(TARGET_SPEED + 20, currentSpeed + 8);
           dodajEfekat('DOBRO', '#facc15');
-          svirajTon(480, 0.08);
+          spawnIskrice('#facc15', 12);
+          svirajTon(480 + pitchBonus, 0.08);
         } else {
           totalWeight += 0.3;
           dodajEfekat('OK', '#cbd5e1');
-          svirajTon(360, 0.08);
+          spawnIskrice('#cbd5e1', 8);
+          svirajTon(360 + pitchBonus, 0.08);
         }
       } else {
         kandidat.state = 'miss';
+        combo = 0;
         currentSpeed = Math.max(45, currentSpeed - 35);
         dodajEfekat('GREŠKA!', '#f87171');
+        spawnIskrice('#f87171', 10);
+        pokreniPotres(3.5, 0.18);
         svirajTon(160, 0.14, 'sawtooth');
       }
     });
@@ -1195,6 +1548,10 @@
       poslednjiProcenat = totalChecks > 0 ? Math.round((totalWeight / totalChecks) * 100) : 0;
       const rez = izracunajOcenu(poslednjiProcenat);
 
+      if (poslednjiProcenat >= 70) {
+        spawnKonfeti(65);
+      }
+
       krajOcenaEl.textContent = rez.ocena;
       krajProcenatEl.textContent = poslednjiProcenat + '%';
       krajCitatEl.textContent = rez.citat;
@@ -1203,7 +1560,6 @@
       btnLeaderboardAkcija.textContent = 'DODAJ U LEADERBOARD';
       gameoverOverlay.classList.remove('hidden');
 
-      // Automatski upiši broj odigranih trka (+1) i novi highscore ako je ulogovan
       const ulogovani = localStorage.getItem('ulogovaniKorisnik');
       if (ulogovani) {
         azurirajProfilStatistiku(ulogovani, poslednjiProcenat);
@@ -1218,28 +1574,32 @@
         return;
       }
 
-      // IZMENJENO: brzina se vraća ka TARGET_SPEED i kad ubrzaš i kad usporiš
-      if (currentSpeed < TARGET_SPEED) {
-        currentSpeed = Math.min(TARGET_SPEED, currentSpeed + ACCEL * dt);
-      } else if (currentSpeed > TARGET_SPEED) {
-        currentSpeed = Math.max(TARGET_SPEED, currentSpeed - 30 * dt);
+      if (!ciljKonfetiIspaljeni && timeLeft <= 0.35) {
+        ciljKonfetiIspaljeni = true;
+        spawnKonfeti(45);
+      }
+
+      const bonusBrzina = combo >= ADRENALINE_COMBO ? 22 : 0;
+      const ciljBrzina = TARGET_SPEED + bonusBrzina;
+
+      if (currentSpeed < ciljBrzina) {
+        currentSpeed = Math.min(ciljBrzina, currentSpeed + ACCEL * dt);
+      } else if (currentSpeed > ciljBrzina) {
+        currentSpeed = Math.max(ciljBrzina, currentSpeed - 30 * dt);
       }
 
       scrollX += currentSpeed * dt;
       beltScroll += CONVEYOR_SPEED * dt;
 
-      // NOVO: ažuriranje bljeska i lebdećih poruka
-      if (lineFlash > 0) lineFlash -= dt;
-      for (const ef of hitEffects) {
-        ef.y -= 28 * dt;
-        ef.life -= dt;
-      }
-      hitEffects = hitEffects.filter(ef => ef.life > 0);
-
       runner.frameTimer += dt;
-      if (runner.frameTimer >= 0.11) {
+      const frameInterval = combo >= ADRENALINE_COMBO ? 0.085 : 0.11;
+      if (runner.frameTimer >= frameInterval) {
         runner.frameTimer = 0;
         runner.frameIndex = (runner.frameIndex + 1) % 4;
+        if ((runner.frameIndex === 0 || runner.frameIndex === 2) && runner.frameIndex !== lastStepIndex) {
+          spawnPrasina();
+        }
+        lastStepIndex = runner.frameIndex;
       }
 
       spawnTimer -= dt;
@@ -1253,9 +1613,10 @@
         if (item.state === 'active' && item.x < HIT_LINE_X - GREY_HALF) {
           item.state = 'miss';
           totalChecks++;
-          // NOVO: usporavanje i poruka kad taster pobegne
+          combo = 0;
           currentSpeed = Math.max(45, currentSpeed - 30);
           dodajEfekat('PROMAŠAJ', '#f87171');
+          pokreniPotres(3, 0.16);
           svirajTon(140, 0.14, 'sawtooth');
         }
         if (item.state !== 'active') {
@@ -1264,29 +1625,45 @@
       }
 
       conveyorKeys = conveyorKeys.filter(item => item.x > -40 && item.fadeTimer > 0);
+      azurirajEfekte(dt);
     }
 
     function render() {
-      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      if (shakeTimer > 0) {
+        const dx = Math.round((Math.random() * 2 - 1) * shakeIntensity);
+        const dy = Math.round((Math.random() * 2 - 1) * shakeIntensity);
+        ctx.translate(dx, dy);
+      }
+
+      ctx.clearRect(-8, -8, W + 16, H + 16);
       crtajPozadinu();
+      crtajEfekteIzaTrkaca();
       crtajMaratonistu();
       crtajConveyorBelt();
+      crtajEfekteIspred();
       crtajHUD();
+
+      ctx.restore();
     }
 
     function gameLoop(timestamp) {
-      if (!isRunning) {
-        render();
-        return;
-      }
       const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
       lastTime = timestamp;
 
-      update(dt);
-      render();
-
       if (isRunning) {
+        update(dt);
+        render();
+        if (isRunning || imaAktivnihEfekata()) {
+          animationId = requestAnimationFrame(gameLoop);
+        }
+      } else if (imaAktivnihEfekata()) {
+        azurirajEfekte(dt);
+        render();
         animationId = requestAnimationFrame(gameLoop);
+      } else {
+        render();
+        animationId = null;
       }
     }
 
@@ -1301,8 +1678,21 @@
       currentSpeed = 35;
       beltScroll = 0;
       conveyorKeys = [];
-      hitEffects = [];   // NOVO: reset efekata
-      lineFlash = 0;     // NOVO: reset bljeska
+
+      hitEffects = [];
+      lineFlash = 0;
+      combo = 0;
+      maxCombo = 0;
+      particles = [];
+      hitRings = [];
+      confetti = [];
+      runnerGhosts = [];
+      speedLines = [];
+      shakeTimer = 0;
+      missFlashTimer = 0;
+      ciljKonfetiIspaljeni = false;
+      lastStepIndex = -1;
+
       spawnTimer = 0.6;
       runner.frame = 'run';
       runner.frameIndex = 0;
