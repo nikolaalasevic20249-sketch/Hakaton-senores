@@ -196,6 +196,26 @@
     #leaderboard-sekcija.minimiziran #leaderboard-lista {
       display: none;
     }
+
+    #ekran-poruka {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background-color: var(--bg-panel);
+      color: var(--neon-yellow);
+      border: 3px solid var(--neon-yellow);
+      box-shadow: 4px 4px 0px #000;
+      padding: 10px 16px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 10px;
+      line-height: 1.5;
+      max-width: 90%;
+      text-align: center;
+      pointer-events: none;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -219,6 +239,7 @@
       <div id="game-shell">
         <div id="game-viewport">
           <canvas id="gameCanvas" width="480" height="270"></canvas>
+          <div id="ekran-poruka"></div>
 
           <div id="start-overlay" class="game-overlay">
             <div class="overlay-box">
@@ -365,9 +386,22 @@
         .eq('ime', imeIgraca);
     }
 
+    let porukaTajmer = null;
+
+    function prikaziPoruku(tekst) {
+      const el = document.getElementById('ekran-poruka');
+      el.textContent = tekst;
+      el.style.display = 'block';
+
+      clearTimeout(porukaTajmer);
+      porukaTajmer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 3500);
+    }
+
     async function sacuvajRezultat(imeIgraca, procenatTacnosti) {
       if (!db) {
-        alert('Supabase nije povezan!');
+        prikaziPoruku('Supabase nije povezan!');
         return false;
       }
 
@@ -377,7 +411,7 @@
         .eq('ime', imeIgraca);
 
       if (fetchError) {
-        alert('Greška: ' + fetchError.message);
+        prikaziPoruku('Greška: ' + fetchError.message);
         return false;
       }
 
@@ -385,7 +419,7 @@
         const najboljiStari = Math.max(...stariRezultati.map(r => r.poeni));
 
         if (procenatTacnosti <= najboljiStari) {
-          alert(`Nisi oborio svoj rekord! Tvoj najbolji rezultat je i dalje ${najboljiStari}%.`);
+          prikaziPoruku(`Nisi oborio svoj rekord! Tvoj najbolji rezultat je i dalje ${najboljiStari}%.`);
           return false;
         }
 
@@ -395,7 +429,7 @@
           .eq('ime', imeIgraca);
 
         if (deleteError) {
-          alert('Greška: ' + deleteError.message);
+          prikaziPoruku('Greška: ' + deleteError.message);
           return false;
         }
       }
@@ -405,7 +439,7 @@
         .insert([{ ime: imeIgraca, poeni: procenatTacnosti }]);
 
       if (insertError) {
-        alert('Greška: ' + insertError.message);
+        prikaziPoruku('Greška: ' + insertError.message);
         return false;
       }
 
@@ -484,9 +518,8 @@
       }
     }
 
-    // =======================================================
+   // =======================================================
     // 3. 32-BIT PIXEL ART POZADINA BEOGRADA + CONVEYOR BELT
-    // =======================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
@@ -631,10 +664,12 @@
       octx.fillRect(x + 5, y + h - 18, w - 10, 18);
       octx.fillStyle = '#38bdf8';
       octx.fillRect(x + 7, y + h - 15, w - 14, 11);
+
+      // IZMENJENO: ispravljene crveno-bele tende
       for (let tx = x + 3; tx < x + w - 6; tx += 6) {
-        octx.fillStyle = ((tx / 6) % 2 === 0) ? '#dc2626' : '#ffffff';
+        octx.fillStyle = '#dc2626';
         octx.fillRect(tx, y + h - 20, 3, 4);
-        octx.fillStyle = ((tx / 6) % 2 === 1) ? '#dc2626' : '#ffffff';
+        octx.fillStyle = '#ffffff';
         octx.fillRect(tx + 3, y + h - 20, 3, 4);
       }
     }
@@ -737,6 +772,29 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('START', startLineX + 5, SIDEWALK_Y - 62);
+      }
+
+      // NOVO: CILJ linija pred kraj trke
+      const finishLineX = Math.floor(runner.x + 24 + timeLeft * TARGET_SPEED);
+      if (scrollX > 0 && finishLineX > -40 && finishLineX < W + 40) {
+        for (let row = 0; row < 9; row++) {
+          ctx.fillStyle = row % 2 === 0 ? '#ffffff' : '#0f172a';
+          ctx.fillRect(finishLineX, ROAD_TOP + row * 5, 5, 5);
+          ctx.fillStyle = row % 2 === 1 ? '#ffffff' : '#0f172a';
+          ctx.fillRect(finishLineX + 5, ROAD_TOP + row * 5, 5, 5);
+        }
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(finishLineX + 3, SIDEWALK_Y - 56, 4, 56);
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(finishLineX - 16, SIDEWALK_Y - 70, 42, 14);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(finishLineX - 16, SIDEWALK_Y - 70, 42, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 6px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CILJ', finishLineX + 5, SIDEWALK_Y - 62);
       }
     }
 
@@ -907,6 +965,36 @@
     let spawnTimer = 1.2;
     let beltScroll = 0;
 
+    // NOVO: efekti pogotka, bljesak linije i 8-bit zvuk
+    const CODE_TO_KEY = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D' };
+    let hitEffects = [];
+    let lineFlash = 0;
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function svirajTon(freq, trajanje, tip = 'square') {
+      if (!AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = tip;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + trajanje);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + trajanje);
+    }
+
+    function dodajEfekat(tekst, boja) {
+      hitEffects.push({ tekst, boja, x: HIT_LINE_X, y: BELT_TOP - 8, life: 0.6 });
+    }
+
     function spawnConveyorKey() {
       const key = KEYS[Math.floor(Math.random() * KEYS.length)];
       conveyorKeys.push({
@@ -966,6 +1054,12 @@
         const fx = cx - FRAME_W / 2;
         const fy = cy - FRAME_H / 2;
 
+        // IZMENJENO: fade animacija za pogođene i promašene tastere
+        ctx.save();
+        if (item.state !== 'active') {
+          ctx.globalAlpha = Math.max(0, item.fadeTimer / 0.45);
+        }
+
         ctx.fillStyle = '#94a3b8';
         ctx.fillRect(fx, fy, FRAME_W, FRAME_H);
 
@@ -996,12 +1090,27 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(item.key, cx + 1, cy + 1);
+
+        ctx.restore();
       }
 
-      ctx.fillStyle = '#ef4444';
+      // IZMENJENO: bljesak crvene linije na pritisak
+      ctx.fillStyle = lineFlash > 0 ? '#ffffff' : '#ef4444';
       ctx.fillRect(HIT_LINE_X - 1, BELT_TOP + 2, 2, BELT_H - 4);
-      ctx.fillStyle = '#fca5a5';
+      ctx.fillStyle = lineFlash > 0 ? '#fef08a' : '#fca5a5';
       ctx.fillRect(HIT_LINE_X, BELT_TOP + 2, 1, BELT_H - 4);
+
+      // NOVO: lebdeći tekstovi (SAVRŠENO / DOBRO / OK / GREŠKA / PROMAŠAJ)
+      for (const ef of hitEffects) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ef.life / 0.6);
+        ctx.fillStyle = ef.boja;
+        ctx.font = 'bold 7px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ef.tekst, ef.x, ef.y);
+        ctx.restore();
+      }
     }
 
     function crtajHUD() {
@@ -1032,10 +1141,13 @@
     // =======================================================
     // 6. KONTROLE TASTATURE I GLAVNA PETLJA
     // =======================================================
+    // IZMENJENO: radi i na ćirilici, blokira držanje tastera, menja brzinu i pušta zvuk
     window.addEventListener('keydown', (e) => {
-      if (!isRunning) return;
-      const pritisnuto = e.key.toUpperCase();
-      if (!KEYS.includes(pritisnuto)) return;
+      if (!isRunning || e.repeat) return;
+      const pritisnuto = CODE_TO_KEY[e.code];
+      if (!pritisnuto) return;
+
+      lineFlash = 0.12;
 
       let kandidat = null;
       let minDist = Infinity;
@@ -1055,13 +1167,24 @@
         kandidat.state = 'hit';
         if (minDist <= GREEN_HALF) {
           totalWeight += 1.0;
+          currentSpeed = Math.min(TARGET_SPEED + 35, currentSpeed + 18);
+          dodajEfekat('SAVRŠENO!', '#4ade80');
+          svirajTon(660, 0.08);
         } else if (minDist <= YELLOW_HALF) {
           totalWeight += 0.6;
+          currentSpeed = Math.min(TARGET_SPEED + 15, currentSpeed + 8);
+          dodajEfekat('DOBRO', '#facc15');
+          svirajTon(480, 0.08);
         } else {
           totalWeight += 0.3;
+          dodajEfekat('OK', '#cbd5e1');
+          svirajTon(360, 0.08);
         }
       } else {
         kandidat.state = 'miss';
+        currentSpeed = Math.max(45, currentSpeed - 35);
+        dodajEfekat('GREŠKA!', '#f87171');
+        svirajTon(160, 0.14, 'sawtooth');
       }
     });
 
@@ -1095,11 +1218,23 @@
         return;
       }
 
+      // IZMENJENO: brzina se vraća ka TARGET_SPEED i kad ubrzaš i kad usporiš
       if (currentSpeed < TARGET_SPEED) {
         currentSpeed = Math.min(TARGET_SPEED, currentSpeed + ACCEL * dt);
+      } else if (currentSpeed > TARGET_SPEED) {
+        currentSpeed = Math.max(TARGET_SPEED, currentSpeed - 30 * dt);
       }
+
       scrollX += currentSpeed * dt;
       beltScroll += CONVEYOR_SPEED * dt;
+
+      // NOVO: ažuriranje bljeska i lebdećih poruka
+      if (lineFlash > 0) lineFlash -= dt;
+      for (const ef of hitEffects) {
+        ef.y -= 28 * dt;
+        ef.life -= dt;
+      }
+      hitEffects = hitEffects.filter(ef => ef.life > 0);
 
       runner.frameTimer += dt;
       if (runner.frameTimer >= 0.11) {
@@ -1118,6 +1253,10 @@
         if (item.state === 'active' && item.x < HIT_LINE_X - GREY_HALF) {
           item.state = 'miss';
           totalChecks++;
+          // NOVO: usporavanje i poruka kad taster pobegne
+          currentSpeed = Math.max(45, currentSpeed - 30);
+          dodajEfekat('PROMAŠAJ', '#f87171');
+          svirajTon(140, 0.14, 'sawtooth');
         }
         if (item.state !== 'active') {
           item.fadeTimer -= dt;
@@ -1162,6 +1301,8 @@
       currentSpeed = 35;
       beltScroll = 0;
       conveyorKeys = [];
+      hitEffects = [];   // NOVO: reset efekata
+      lineFlash = 0;     // NOVO: reset bljeska
       spawnTimer = 0.6;
       runner.frame = 'run';
       runner.frameIndex = 0;
