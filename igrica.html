@@ -833,8 +833,8 @@
       }
     }
 
-    // =======================================================
-    // 4. 32-BIT PIXEL ART POZADINE (R1, R2, R3, R4) + PARK PRELAZ
+// =======================================================
+    // 4. LOW-POLY BEOGRAD - BRUTALISTIČKI (R1 Bulevar, R2 Novi Beograd, R3 Zemunski kej, R4 Terazije) + PARK PRELAZ
     // =======================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -901,598 +901,803 @@
       return off;
     }
 
-    const cloudsLayer = napraviSloj(480, 90, (octx) => {
-      const oblak = (cx, cy) => {
-        octx.fillStyle = '#ffffff';
-        octx.fillRect(cx + 6, cy, 24, 6);
-        octx.fillRect(cx + 2, cy + 4, 34, 8);
-        octx.fillRect(cx, cy + 8, 40, 6);
-        octx.fillStyle = '#dbeafe';
-        octx.fillRect(cx + 2, cy + 12, 36, 2);
-      };
-      oblak(45, 20);
-      oblak(195, 32);
-      oblak(345, 16);
-    });
+// ---------- helperi ----------
+function hexRgb(h) {
+  h = h.replace('#', '');
+  return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+}
+function mix(a, b, t) {
+  const A = hexRgb(a), B = hexRgb(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+function shade(h, a) { return a >= 0 ? mix(h, '#ffffff', a) : mix(h, '#000000', -a); }
+function izmagli(h, t, boja) { return mix(h, boja || '#c9d1d6', t); }
+function seedRnd(s) {
+  return function () {
+    s |= 0; s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+// poligon; tanak stroke iste boje uklanja šavove između trouglova
+function poly(c, pts, fill) {
+  c.beginPath();
+  c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath();
+  c.fillStyle = fill;
+  c.fill();
+  c.strokeStyle = fill;
+  c.lineWidth = 0.6;
+  c.lineJoin = 'round';
+  c.stroke();
+}
+function quad(c, x, y, w, h, fill) { poly(c, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill); }
+function sjaj(c, cx, cy, r, boja) {
+  const p = [];
+  for (let i = 0; i < 8; i++) p.push([cx + Math.cos(Math.PI * 2 * i / 8) * r, cy + Math.sin(Math.PI * 2 * i / 8) * r]);
+  poly(c, p, boja);
+}
 
-    const farLayerR1 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      const siluete = [
-        [8, 86, 36, '#d9b38c'], [90, 76, 42, '#cfa078'],
-        [235, 84, 46, '#e6c999'], [350, 72, 40, '#d4a373'], [420, 82, 44, '#e0bc89']
-      ];
-      for (const [bx, by, bw, col] of siluete) {
-        octx.fillStyle = col;
-        octx.fillRect(bx, by, bw, SIDEWALK_Y - by);
-        octx.fillStyle = 'rgba(255,255,255,0.25)';
-        for (let wy = by + 6; wy < SIDEWALK_Y - 10; wy += 8) {
-          for (let wx = bx + 4; wx < bx + bw - 6; wx += 7) {
-            octx.fillRect(wx, wy, 3, 4);
-          }
-        }
-      }
-
-      octx.fillStyle = '#94a3b8';
-      octx.fillRect(50, 50, 13, SIDEWALK_Y - 50);
-      octx.fillRect(69, 58, 13, SIDEWALK_Y - 58);
-      octx.fillRect(61, 66, 10, 8);
-      octx.fillRect(53, 38, 7, 12);
-      octx.fillStyle = '#cbd5e1';
-      octx.fillRect(52, 50, 3, SIDEWALK_Y - 50);
-      octx.fillRect(71, 58, 3, SIDEWALK_Y - 58);
-
-      octx.fillStyle = '#f8fafc';
-      octx.fillRect(145, 96, 56, SIDEWALK_Y - 96);
-      octx.fillStyle = '#e2e8f0';
-      octx.fillRect(145, 96, 56, 3);
-      octx.fillStyle = '#10b981';
-      octx.fillRect(157, 80, 32, 16);
-      octx.fillRect(162, 75, 22, 5);
-      octx.fillStyle = '#facc15';
-      octx.fillRect(172, 65, 2, 10);
-      octx.fillRect(170, 68, 6, 2);
-
-      octx.fillStyle = '#475569';
-      octx.fillRect(302, 52, 24, SIDEWALK_Y - 52);
-      octx.fillStyle = '#64748b';
-      octx.fillRect(304, 52, 4, SIDEWALK_Y - 52);
-      octx.fillRect(313, 38, 2, 14);
-    });
-
-    function crtajPixelZgradu(octx, x, y, w, h, wall, shade, trim, roof, hasBalconies) {
-      octx.fillStyle = roof;
-      octx.fillRect(x - 2, y - 4, w + 4, 4);
-      octx.fillRect(x + 1, y - 8, w - 2, 4);
-      octx.fillRect(x + 4, y - 11, w - 8, 3);
-      octx.fillStyle = 'rgba(0,0,0,0.2)';
-      octx.fillRect(x - 2, y - 2, w + 4, 2);
-
-      octx.fillStyle = wall;
-      octx.fillRect(x, y, w, h);
-      octx.fillStyle = shade;
-      octx.fillRect(x + w - 6, y, 6, h);
-
-      octx.fillStyle = 'rgba(0,0,0,0.06)';
-      for (let ty = y + 4; ty < y + h - 20; ty += 6) {
-        octx.fillRect(x + ((ty % 12 === 0) ? 2 : 5), ty, 4, 2);
-        octx.fillRect(x + w - 16, ty, 4, 2);
-      }
-
-      octx.fillStyle = trim;
-      octx.fillRect(x - 1, y, w + 2, 3);
-      octx.fillRect(x, y + Math.floor(h * 0.68), w, 2);
-
-      let r = 0;
-      for (let wy = y + 8; wy < y + h - 22; wy += 16) {
-        let c = 0;
-        for (let wx = x + 6; wx < x + w - 12; wx += 12) {
-          octx.fillStyle = trim;
-          octx.fillRect(wx - 1, wy - 1, 8, 11);
-          octx.fillStyle = '#1e3a8a';
-          octx.fillRect(wx, wy, 6, 9);
-          octx.fillStyle = '#38bdf8';
-          octx.fillRect(wx, wy, 5, 7);
-          octx.fillStyle = '#bae6fd';
-          octx.fillRect(wx + 1, wy + 1, 2, 5);
-
-          if (hasBalconies && r % 2 === 1 && c % 2 === 0) {
-            octx.fillStyle = '#1e293b';
-            octx.fillRect(wx - 2, wy + 8, 10, 3);
-            octx.fillStyle = '#94a3b8';
-            octx.fillRect(wx - 2, wy + 8, 10, 1);
-          }
-          c++;
-        }
-        r++;
-      }
-
-      octx.fillStyle = '#1e293b';
-      octx.fillRect(x + 5, y + h - 18, w - 10, 18);
-      octx.fillStyle = '#38bdf8';
-      octx.fillRect(x + 7, y + h - 15, w - 14, 11);
-
-      for (let tx = x + 3; tx < x + w - 6; tx += 6) {
-        octx.fillStyle = '#dc2626';
-        octx.fillRect(tx, y + h - 20, 3, 4);
-        octx.fillStyle = '#ffffff';
-        octx.fillRect(tx + 3, y + h - 20, 3, 4);
+// ---------- nebo: trouglasta mreža, prigušene boje ----------
+function napraviNebo(region, stops) {
+  return napraviSloj(W, SIDEWALK_Y, (c) => {
+    const rnd = seedRnd(region * 977 + 13);
+    const cols = 14, rows = 8;
+    const cw = W / cols, ch = SIDEWALK_Y / rows;
+    const P = [];
+    for (let r = 0; r <= rows; r++) {
+      P[r] = [];
+      for (let k = 0; k <= cols; k++) {
+        const edgeX = (k === 0 || k === cols), edgeY = (r === 0 || r === rows);
+        P[r][k] = [
+          k * cw + (edgeX ? 0 : (rnd() - 0.5) * cw * 0.7),
+          r * ch + (edgeY ? 0 : (rnd() - 0.5) * ch * 0.7)
+        ];
       }
     }
-
-    const midLayerR1 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      crtajPixelZgradu(octx, 0,   64, 56, SIDEWALK_Y - 64, '#d97742', '#b45309', '#fed7aa', '#9a3412', true);
-      crtajPixelZgradu(octx, 57,  78, 52, SIDEWALK_Y - 78, '#fef08a', '#eab308', '#ffffff', '#b45309', false);
-      crtajPixelZgradu(octx, 110, 56, 62, SIDEWALK_Y - 56, '#c2592c', '#9a3412', '#fde68a', '#7c2d12', true);
-      crtajPixelZgradu(octx, 173, 84, 48, SIDEWALK_Y - 84, '#fde047', '#ca8a04', '#fef9c3', '#a16207', false);
-      crtajPixelZgradu(octx, 222, 62, 58, SIDEWALK_Y - 62, '#e07a38', '#c2410c', '#ffedd5', '#9a3412', true);
-      crtajPixelZgradu(octx, 281, 72, 55, SIDEWALK_Y - 72, '#f5e6ab', '#d4b86a', '#ffffff', '#854d0e', true);
-      crtajPixelZgradu(octx, 337, 58, 62, SIDEWALK_Y - 58, '#c85a32', '#9a3412', '#fed7aa', '#7c2d12', false);
-      crtajPixelZgradu(octx, 400, 74, 80, SIDEWALK_Y - 74, '#fde68a', '#eab308', '#ffffff', '#b45309', true);
-
-      for (const tx of [48, 168, 276, 396]) {
-        octx.fillStyle = '#5c2d16';
-        octx.fillRect(tx - 2, SIDEWALK_Y - 26, 4, 26);
-        octx.fillStyle = '#14532d';
-        octx.fillRect(tx - 11, SIDEWALK_Y - 40, 22, 16);
-        octx.fillStyle = '#16a34a';
-        octx.fillRect(tx - 9, SIDEWALK_Y - 44, 18, 14);
-        octx.fillStyle = '#4ade80';
-        octx.fillRect(tx - 6, SIDEWALK_Y - 46, 10, 6);
-      }
-
-      const bx = 202;
-      octx.fillStyle = '#0284c7';
-      octx.fillRect(bx, SIDEWALK_Y - 38, 48, 4);
-      octx.fillStyle = '#334155';
-      octx.fillRect(bx + 4, SIDEWALK_Y - 34, 2, 34);
-      octx.fillRect(bx + 42, SIDEWALK_Y - 34, 2, 34);
-      octx.fillStyle = 'rgba(186, 230, 253, 0.65)';
-      octx.fillRect(bx + 6, SIDEWALK_Y - 34, 36, 22);
-      octx.fillStyle = '#dc2626';
-      octx.fillRect(bx + 10, SIDEWALK_Y - 12, 28, 4);
-      octx.fillStyle = '#334155';
-      octx.fillRect(bx - 8, SIDEWALK_Y - 44, 2, 44);
-      octx.fillStyle = '#facc15';
-      octx.fillRect(bx - 12, SIDEWALK_Y - 52, 10, 9);
-      octx.fillStyle = '#0f172a';
-      octx.fillRect(bx - 10, SIDEWALK_Y - 49, 6, 3);
-    });
-
-    const farLayerR2 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      octx.fillStyle = '#cbd5e1';
-      octx.fillRect(360, 26, 6, SIDEWALK_Y - 26);
-      octx.fillRect(358, 44, 10, 8);
-      octx.fillStyle = 'rgba(226, 232, 240, 0.7)';
-      for (let i = 1; i <= 5; i++) {
-        octx.fillRect(360 - i * 10, 44 + i * 18, 2, 10);
-        octx.fillRect(365 + i * 8, 44 + i * 18, 2, 10);
-      }
-
-      const blokovi = [
-        [15, 72, 64, '#94a3b8'], [110, 88, 72, '#cbd5e1'],
-        [210, 66, 58, '#64748b'], [295, 92, 54, '#94a3b8'], [405, 78, 62, '#cbd5e1']
-      ];
-      for (const [bx, by, bw, col] of blokovi) {
-        octx.fillStyle = col;
-        octx.fillRect(bx, by, bw, SIDEWALK_Y - by);
-        octx.fillStyle = 'rgba(255,255,255,0.35)';
-        for (let wy = by + 6; wy < SIDEWALK_Y - 8; wy += 7) {
-          octx.fillRect(bx + 4, wy, bw - 8, 2);
+    const n = stops.length - 1;
+    const boja = (y) => {
+      const t = Math.min(0.999, Math.max(0, y / SIDEWALK_Y));
+      const s = Math.floor(t * n);
+      return mix(stops[s], stops[s + 1], t * n - s);
+    };
+    for (let r = 0; r < rows; r++) {
+      for (let k = 0; k < cols; k++) {
+        const a = P[r][k], b = P[r][k + 1], d = P[r + 1][k + 1], e = P[r + 1][k];
+        for (const tri of [[a, b, d], [a, d, e]]) {
+          const cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+          poly(c, tri, shade(boja(cy), (rnd() - 0.5) * 0.06));
         }
       }
-    });
+    }
+    const oct = (cx, cy, rad, c1, c2) => {
+      for (let i = 0; i < 8; i++) {
+        const a1 = Math.PI * 2 * i / 8, a2 = Math.PI * 2 * (i + 1) / 8;
+        poly(c, [[cx, cy], [cx + Math.cos(a1) * rad, cy + Math.sin(a1) * rad],
+                 [cx + Math.cos(a2) * rad, cy + Math.sin(a2) * rad]], i % 2 ? c1 : c2);
+      }
+    };
+    if (region === 4) {
+      oct(410, 30, 10, '#cfd2d8', '#b9bdc6');            // mesec
+    } else {
+      c.globalAlpha = 0.3; oct(410, 30, 22, '#f3eeda', '#ebe5cb'); c.globalAlpha = 1;
+      oct(410, 30, 13, '#efe8cf', '#e5dcbc');            // bledo sunce kroz izmaglicu
+    }
+  });
+}
+const skyLayers = {
+  1: napraviNebo(1, ['#8fa3b3', '#b7c3cb', '#e0ddd2']),
+  2: napraviNebo(2, ['#869cae', '#b2c0ca', '#dad9d0']),
+  3: napraviNebo(3, ['#7f96a8', '#bdb8ae', '#e6ccaa']),
+  4: napraviNebo(4, ['#12141d', '#262336', '#5b3d3c'])
+};
 
-    function crtajNBGDBlok(octx, x, y, w, h, wall, shade, isGlass) {
-      octx.fillStyle = wall;
-      octx.fillRect(x, y, w, h);
-      octx.fillStyle = shade;
-      octx.fillRect(x + w - 7, y, 7, h);
+// ---------- oblaci ----------
+const cloudsLayer = napraviSloj(480, 90, (c) => {
+  const oblak = (cx, cy) => {
+    poly(c, [[cx, cy + 14], [cx + 7, cy + 6], [cx + 17, cy + 2], [cx + 29, cy + 6], [cx + 40, cy + 14]], '#ebe9e3');
+    poly(c, [[cx + 7, cy + 6], [cx + 17, cy + 2], [cx + 20, cy + 14], [cx, cy + 14]], '#dedcd6');
+    poly(c, [[cx + 20, cy + 14], [cx + 29, cy + 6], [cx + 40, cy + 14]], '#c7cacd');
+    poly(c, [[cx + 4, cy + 14], [cx + 34, cy + 14], [cx + 28, cy + 18], [cx + 10, cy + 18]], '#b4b9be');
+  };
+  oblak(45, 20); oblak(195, 32); oblak(345, 16);
+});
 
-      octx.fillStyle = '#475569';
-      octx.fillRect(x + 6, y - 5, w - 16, 5);
+// ---------- BETONSKI BLOK (brutalizam, socmodernizam) ----------
+// stil: 'prozori' (udubljeni prozori), 'pojas' (trakasti prozori), 'lodje' (lođe kao na NBG blokovima), 'resetka' (vertikalna rebra)
+function betonBlok(c, x, y, w, h, o) {
+  o = o || {};
+  const d = (o.d === undefined ? 7 : o.d);
+  const hz = o.haze || 0;
+  const K = (col) => hz ? mix(col, o.hazeCol || '#c9d1d6', hz) : col;
+  const wall = K(o.wall || '#9d9b94');
+  const stil = o.stil || 'prozori';
+  const fl = o.fl || 12;
+  const noc = !!o.noc;
+  const glass = K(o.glass || '#46555f');
+  const glint = K(o.glint || '#7b8d99');
+  const dark = K('#2a2e33');
+  const rnd = seedRnd(((x * 31 + y * 17 + w * 7) | 0) + 5);
+  const dno = o.pilotis ? 16 : Math.min(10, h * 0.3);
+  const yEnd = y + h - dno;
+  const fill = () => (noc && rnd() < 0.5) ? '#e0bd68' : glass;
 
-      if (isGlass) {
-        for (let wy = y + 6; wy < y + h - 14; wy += 10) {
-          octx.fillStyle = '#0284c7';
-          octx.fillRect(x + 4, wy, w - 12, 7);
-          octx.fillStyle = '#7dd3fc';
-          octx.fillRect(x + 6, wy + 1, w - 18, 3);
+  // bočna strana + fasada (dva trougla) + krov
+  if (d > 0) poly(c, [[x + w, y], [x + w + d, y - d * 0.5], [x + w + d, y + h - d * 0.5], [x + w, y + h]], shade(wall, -0.32));
+  poly(c, [[x, y], [x + w, y], [x + w, y + h]], shade(wall, 0.04));
+  poly(c, [[x, y], [x + w, y + h], [x, y + h]], shade(wall, -0.05));
+  if (d > 0) poly(c, [[x, y], [x + d, y - d * 0.5], [x + w + d, y - d * 0.5], [x + w, y]], shade(wall, 0.2));
+  quad(c, x - 1, y - 1, w + 2, 3, shade(wall, 0.12));
+  quad(c, x, y + 2, w, 1, shade(wall, -0.3));
+  if (o.kutija !== false && w > 30) {
+    quad(c, x + 6, y - 5, 10, 5, shade(wall, -0.1));
+    quad(c, x + w - 18, y - 4, 7, 4, shade(wall, -0.18));
+  }
+
+  // oplata betona (horizontalne šare)
+  for (let ly = y + 8; ly < y + h - dno; ly += 6) quad(c, x, ly, w, 1, 'rgba(0,0,0,0.045)');
+
+  if (stil === 'resetka') {
+    quad(c, x + 2, y + 4, w - 4, Math.max(2, yEnd - y - 4), dark);
+    for (let fx = x + 3; fx < x + w - 5; fx += 6) quad(c, fx, y + 4, 3, Math.max(2, yEnd - y - 4), shade(wall, 0.16));
+    for (let wy = y + 7; wy + 8 < yEnd; wy += fl) quad(c, x + 2, wy + fl - 3, w - 4, 2, shade(wall, 0.1));
+  } else {
+    let r = 0;
+    for (let wy = y + 7; wy + 8 < yEnd; wy += fl, r++) {
+      quad(c, x, wy + fl - 3, w, 2, shade(wall, 0.1));              // ivica ploče
+      if (stil === 'pojas') {
+        const hg = Math.max(5, fl - 6);
+        quad(c, x + 2, wy, w - 4, hg, glass);
+        poly(c, [[x + 2, wy], [x + 2 + (w - 4) * 0.5, wy], [x + 2, wy + hg]], glint);
+        for (let mx = x + 6; mx < x + w - 3; mx += 7) quad(c, mx, wy, 1, hg, shade(wall, -0.2));
+        if (noc) for (let mx = x + 4; mx < x + w - 6; mx += 7) if (rnd() < 0.45) quad(c, mx, wy + 1, 5, hg - 2, '#e0bd68');
+      } else if (stil === 'lodje') {
+        for (let wx = x + 4; wx + 8 <= x + w - 3; wx += 11) {
+          quad(c, wx, wy, 8, fl - 4, '#2a2e33');
+          quad(c, wx + 2, wy + 1, 4, fl - 9, fill());
+          quad(c, wx, wy + fl - 7, 8, 1.5, shade(wall, 0.3));
+          quad(c, wx, wy, 2, fl - 4, 'rgba(0,0,0,0.25)');
         }
       } else {
-        for (let wy = y + 8; wy < y + h - 18; wy += 14) {
-          for (let wx = x + 6; wx < x + w - 14; wx += 14) {
-            octx.fillStyle = '#334155';
-            octx.fillRect(wx, wy, 10, 8);
-            octx.fillStyle = '#93c5fd';
-            octx.fillRect(wx + 1, wy + 1, 8, 5);
-            octx.fillStyle = '#e2e8f0';
-            octx.fillRect(wx - 1, wy + 7, 12, 3);
-          }
-        }
-      }
-
-      octx.fillStyle = '#1e293b';
-      octx.fillRect(x + 8, y + h - 14, w - 20, 14);
-      octx.fillStyle = '#38bdf8';
-      octx.fillRect(x + 12, y + h - 12, w - 28, 10);
-    }
-
-    const midLayerR2 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      crtajNBGDBlok(octx, 6,   54, 68, SIDEWALK_Y - 54, '#cbd5e1', '#94a3b8', false);
-      crtajNBGDBlok(octx, 88,  46, 58, SIDEWALK_Y - 46, '#1e3a8a', '#0f172a', true);
-      crtajNBGDBlok(octx, 168, 66, 76, SIDEWALK_Y - 66, '#e2e8f0', '#94a3b8', false);
-      crtajNBGDBlok(octx, 270, 42, 62, SIDEWALK_Y - 42, '#0369a1', '#0c4a6e', true);
-      crtajNBGDBlok(octx, 356, 60, 74, SIDEWALK_Y - 60, '#d6d3d1', '#a8a29e', false);
-
-      octx.fillStyle = '#16a34a';
-      octx.fillRect(0, SIDEWALK_Y - 5, 480, 5);
-
-      for (const tx of [80, 156, 256, 344, 448]) {
-        octx.fillStyle = '#5c2d16';
-        octx.fillRect(tx - 2, SIDEWALK_Y - 28, 4, 28);
-        octx.fillStyle = '#15803d';
-        octx.fillRect(tx - 12, SIDEWALK_Y - 44, 24, 18);
-        octx.fillStyle = '#22c55e';
-        octx.fillRect(tx - 9, SIDEWALK_Y - 48, 18, 14);
-      }
-    });
-
-    const farLayerR3 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      octx.fillStyle = '#15803d';
-      octx.fillRect(190, 96, 130, SIDEWALK_Y - 96);
-      octx.fillRect(215, 82, 80, 16);
-      octx.fillStyle = '#b45309';
-      octx.fillRect(244, 42, 22, 46);
-      octx.fillStyle = '#d97706';
-      octx.fillRect(246, 42, 14, 46);
-      octx.fillStyle = '#7c2d12';
-      octx.fillRect(241, 34, 28, 8);
-      octx.fillRect(248, 24, 14, 10);
-      octx.fillStyle = '#facc15';
-      octx.fillRect(254, 16, 2, 8);
-
-      octx.fillStyle = '#0284c7';
-      octx.fillRect(0, 126, 480, SIDEWALK_Y - 126);
-      octx.fillStyle = '#38bdf8';
-      for (let wx = 12; wx < 470; wx += 34) {
-        octx.fillRect(wx, 134, 14, 2);
-        octx.fillRect(wx + 10, 146, 18, 2);
-      }
-
-      for (const cx of [70, 380]) {
-        octx.fillStyle = '#f8fafc';
-        octx.fillRect(cx, 132, 22, 5);
-        octx.fillStyle = '#dc2626';
-        octx.fillRect(cx + 2, 137, 18, 2);
-        octx.fillStyle = '#334155';
-        octx.fillRect(cx + 9, 122, 2, 10);
-      }
-    });
-
-    const midLayerR3 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      crtajPixelZgradu(octx, 8,   102, 64, SIDEWALK_Y - 102, '#fca5a5', '#ef4444', '#ffffff', '#7c2d12', false);
-      crtajPixelZgradu(octx, 140, 108, 60, SIDEWALK_Y - 108, '#fde68a', '#eab308', '#ffffff', '#9a3412', false);
-      crtajPixelZgradu(octx, 290, 98,  68, SIDEWALK_Y - 98,  '#fdba74', '#ea580c', '#fff7ed', '#7c2d12', false);
-
-      octx.fillStyle = '#94a3b8';
-      octx.fillRect(0, SIDEWALK_Y - 10, 480, 3);
-      for (let ox = 0; ox < 480; ox += 16) {
-        octx.fillRect(ox, SIDEWALK_Y - 10, 3, 10);
-      }
-
-      for (const tx of [98, 240, 410]) {
-        octx.fillStyle = '#5c2d16';
-        octx.fillRect(tx - 3, SIDEWALK_Y - 34, 6, 34);
-        octx.fillStyle = '#15803d';
-        octx.fillRect(tx - 16, SIDEWALK_Y - 56, 32, 24);
-        octx.fillStyle = '#4ade80';
-        octx.fillRect(tx - 12, SIDEWALK_Y - 60, 24, 16);
-      }
-    });
-
-    const farLayerR4 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      const siluete = [
-        [0, 64, 58, '#1e293b'],
-        [62, 26, 46, '#0f172a'],
-        [114, 58, 66, '#334155'],
-        [188, 46, 54, '#1e293b'],
-        [250, 62, 68, '#334155'],
-        [326, 38, 52, '#0f172a'],
-        [386, 56, 94, '#1e293b']
-      ];
-      for (const [bx, by, bw, col] of siluete) {
-        octx.fillStyle = col;
-        octx.fillRect(bx, by, bw, SIDEWALK_Y - by);
-        octx.fillStyle = '#fde047';
-        for (let wy = by + 8; wy < SIDEWALK_Y - 14; wy += 10) {
-          for (let wx = bx + 6; wx < bx + bw - 8; wx += 9) {
-            if ((wx + wy) % 3 !== 0) octx.fillRect(wx, wy, 4, 5);
-          }
-        }
-      }
-      octx.fillStyle = '#ef4444';
-      octx.fillRect(83, 14, 4, 12);
-    });
-
-    const midLayerR4 = napraviSloj(480, SIDEWALK_Y, (octx) => {
-      crtajPixelZgradu(octx, 4,   58, 72, SIDEWALK_Y - 58, '#94a3b8', '#64748b', '#e2e8f0', '#334155', true);
-      crtajPixelZgradu(octx, 84,  48, 76, SIDEWALK_Y - 48, '#cbd5e1', '#94a3b8', '#ffffff', '#1e293b', true);
-      crtajPixelZgradu(octx, 170, 66, 68, SIDEWALK_Y - 66, '#78716c', '#57534e', '#fde68a', '#292524', false);
-      crtajPixelZgradu(octx, 248, 52, 74, SIDEWALK_Y - 52, '#94a3b8', '#475569', '#e2e8f0', '#1e293b', true);
-      crtajPixelZgradu(octx, 332, 62, 70, SIDEWALK_Y - 62, '#cbd5e1', '#64748b', '#ffffff', '#334155', false);
-      crtajPixelZgradu(octx, 410, 56, 70, SIDEWALK_Y - 56, '#64748b', '#334155', '#f8fafc', '#0f172a', true);
-
-      octx.fillStyle = '#334155';
-      octx.fillRect(0, SIDEWALK_Y - 12, 480, 3);
-      for (let ox = 0; ox < 480; ox += 14) {
-        octx.fillRect(ox, SIDEWALK_Y - 12, 2, 12);
-      }
-      const pubCols = ['#ef4444', '#38bdf8', '#facc15', '#22c55e', '#c084fc'];
-      for (let px = 8; px < 472; px += 16) {
-        octx.fillStyle = pubCols[(px / 16) % pubCols.length];
-        octx.fillRect(px, SIDEWALK_Y - 24, 8, 12);
-        octx.fillStyle = '#fbd3b0';
-        octx.fillRect(px + 1, SIDEWALK_Y - 30, 6, 6);
-      }
-    });
-
-    function crtajSloj(layer, offset, y) {
-      const off = Math.floor(offset) % layer.width;
-      ctx.drawImage(layer, -off, y);
-      ctx.drawImage(layer, layer.width - off, y);
-    }
-
-    function crtajRegionSlojeve(reg) {
-      if (reg === 1) {
-        crtajSloj(farLayerR1, scrollX * 0.22, 0);
-        crtajSloj(midLayerR1, scrollX * 0.62, 0);
-      } else if (reg === 2) {
-        crtajSloj(farLayerR2, scrollX * 0.22, 0);
-        crtajSloj(midLayerR2, scrollX * 0.62, 0);
-      } else if (reg === 3) {
-        crtajSloj(farLayerR3, scrollX * 0.22, 0);
-        crtajSloj(midLayerR3, scrollX * 0.62, 0);
-      } else {
-        crtajSloj(farLayerR4, scrollX * 0.22, 0);
-        crtajSloj(midLayerR4, scrollX * 0.62, 0);
-      }
-    }
-
-    function crtajParkGranicu(centerX) {
-      const px = Math.floor(centerX - 80);
-      const pw = 160;
-
-      ctx.fillStyle = '#7dd3fc';
-      ctx.fillRect(px, 42, pw, SIDEWALK_Y - 42);
-      ctx.fillStyle = '#bae6fd';
-      ctx.fillRect(px, 90, pw, SIDEWALK_Y - 90);
-
-      ctx.fillStyle = '#14532d';
-      for (let bx = px; bx < px + pw; bx += 22) {
-        ctx.fillRect(bx + 2, SIDEWALK_Y - 38, 18, 38);
-        ctx.fillRect(bx + 6, SIDEWALK_Y - 46, 10, 10);
-      }
-
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(px, SIDEWALK_Y - 20, pw, 20);
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(px, SIDEWALK_Y - 20, pw, 6);
-
-      for (const tx of [px + 18, px + 58, px + 102, px + 142]) {
-        ctx.fillStyle = '#5c2d16';
-        ctx.fillRect(tx - 3, SIDEWALK_Y - 42, 6, 42);
-        ctx.fillStyle = '#14532d';
-        ctx.fillRect(tx - 18, SIDEWALK_Y - 72, 36, 32);
-        ctx.fillStyle = '#16a34a';
-        ctx.fillRect(tx - 15, SIDEWALK_Y - 80, 30, 26);
-        ctx.fillStyle = '#4ade80';
-        ctx.fillRect(tx - 10, SIDEWALK_Y - 84, 18, 10);
-      }
-    }
-
-    function crtajVelikiStandZaVodu(centerX) {
-      const sx = Math.floor(centerX - 72);
-      const baseY = SIDEWALK_Y + 7;
-
-      for (const tx of [sx, sx + 74]) {
-        ctx.fillStyle = '#0284c7';
-        ctx.fillRect(tx, baseY - 52, 68, 12);
-        ctx.fillStyle = '#ffffff';
-        for (let i = 4; i < 64; i += 12) {
-          ctx.fillRect(tx + i, baseY - 52, 6, 12);
-        }
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(tx + 3, baseY - 40, 3, 40);
-        ctx.fillRect(tx + 62, baseY - 40, 3, 40);
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(tx + 8, baseY - 16, 52, 4);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(tx + 10, baseY - 12, 3, 12);
-        ctx.fillRect(tx + 55, baseY - 12, 3, 12);
-
-        for (let cx = 12; cx <= 52; cx += 8) {
-          ctx.fillStyle = '#38bdf8';
-          ctx.fillRect(tx + cx, baseY - 21, 4, 5);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(tx + cx, baseY - 22, 4, 1);
-        }
-      }
-
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(sx + 28, baseY - 64, 88, 12);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(sx + 28.5, baseY - 63.5, 87, 11);
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 6px "Press Start 2P", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('VODA / OKREPA', sx + 72, baseY - 58);
-
-      const volonteri = [
-        { vx: sx + 22, majica: '#facc15', glavni: false },
-        { vx: sx + 68, majica: '#38bdf8', glavni: false },
-        { vx: sx + 114, majica: '#facc15', glavni: true }
-      ];
-
-      for (const v of volonteri) {
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(v.vx - 3, baseY - 12, 3, 12);
-        ctx.fillRect(v.vx + 2, baseY - 12, 3, 12);
-        ctx.fillStyle = v.majica;
-        ctx.fillRect(v.vx - 5, baseY - 28, 12, 16);
-        ctx.fillStyle = '#fbd3b0';
-        ctx.fillRect(v.vx - 4, baseY - 37, 10, 9);
-        ctx.fillStyle = '#3b2314';
-        ctx.fillRect(v.vx - 4, baseY - 39, 10, 3);
-        ctx.fillStyle = '#fbd3b0';
-        ctx.fillRect(v.vx - 11, baseY - 24, 7, 3);
-        if (!v.glavni || !waterSplashed) {
-          ctx.fillStyle = '#38bdf8';
-          ctx.fillRect(v.vx - 14, baseY - 27, 4, 5);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(v.vx - 14, baseY - 28, 4, 1);
+        for (let wx = x + 5; wx + 6 <= x + w - 4; wx += 10) {
+          quad(c, wx, wy, 6, fl - 4, '#2a2e33');
+          quad(c, wx + 1, wy + 1, 4, fl - 6, fill());
+          poly(c, [[wx + 1, wy + 1], [wx + 4, wy + 1], [wx + 1, wy + 4]], glint);
+          quad(c, wx - 1, wy + fl - 4, 8, 1, shade(wall, 0.25));
         }
       }
     }
+    if (r === 0 && stil === 'pojas' && h >= 6) quad(c, x + 2, y + 3, w - 4, Math.max(2, h - 5), glass);
+  }
 
-    function crtajPozadinu() {
-      const aktivniNeboRegion = transitioning ? (transitionSeamX < W / 2 ? nextRegion : prevRegion) : currentRegion;
+  // prizemlje: pilotis ili ulaz sa nadstrešnicom
+  if (o.pilotis) {
+    quad(c, x, y + h - 16, w, 16, '#22252a');
+    for (let px = x + 3; px < x + w - 2; px += 14) quad(c, px, y + h - 16, 4, 16, shade(wall, -0.05));
+    quad(c, x, y + h - 18, w, 3, shade(wall, 0.05));
+  } else if (h > 30) {
+    quad(c, x + Math.floor(w / 2) - 5, y + h - 10, 10, 10, '#23262b');
+    quad(c, x + Math.floor(w / 2) - 8, y + h - 12, 16, 2, shade(wall, 0.15));
+  }
 
-      if (aktivniNeboRegion === 1) {
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, 45);
-        ctx.fillStyle = '#60a5fa'; ctx.fillRect(0, 45, W, 40);
-        ctx.fillStyle = '#93c5fd'; ctx.fillRect(0, 85, W, 38);
-        ctx.fillStyle = '#bae6fd'; ctx.fillRect(0, 123, W, 22);
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 145, W, 19);
-      } else if (aktivniNeboRegion === 2) {
-        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, 0, W, 45);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 45, W, 45);
-        ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 90, W, 45);
-        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 135, W, 29);
-      } else if (aktivniNeboRegion === 3) {
-        ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, W, 40);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 40, W, 40);
-        ctx.fillStyle = '#fdba74'; ctx.fillRect(0, 80, W, 42);
-        ctx.fillStyle = '#fef08a'; ctx.fillRect(0, 122, W, 42);
-      } else {
-        ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, W, 42);
-        ctx.fillStyle = '#312e81'; ctx.fillRect(0, 42, W, 42);
-        ctx.fillStyle = '#581c87'; ctx.fillRect(0, 84, W, 40);
-        ctx.fillStyle = '#9a3412'; ctx.fillRect(0, 124, W, 40);
-      }
+  // tragovi vode i patine
+  for (let i = 0; i < 3; i++) {
+    const sx = x + rnd() * Math.max(1, w - 4);
+    const len = h * (0.25 + rnd() * 0.5);
+    poly(c, [[sx, y + 3], [sx + 3, y + 3], [sx + 2, y + 3 + len], [sx + 1, y + 3 + len * 0.8]], 'rgba(20,20,20,0.07)');
+  }
+}
 
-      if (aktivniNeboRegion !== 4) {
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(398, 18, 24, 24);
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(394, 22, 32, 16);
-        ctx.fillRect(402, 14, 16, 32);
-      } else {
-        ctx.fillStyle = '#fb923c';
-        ctx.fillRect(398, 24, 22, 22);
-      }
-
-      crtajSloj(cloudsLayer, scrollX * 0.08, 0);
-
-      if (transitioning) {
-        const seam = Math.max(0, Math.min(W, Math.floor(transitionSeamX)));
-        if (seam > 0) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, seam, SIDEWALK_Y);
-          ctx.clip();
-          crtajRegionSlojeve(prevRegion);
-          ctx.restore();
-        }
-        if (seam < W) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(seam, 0, W - seam, SIDEWALK_Y);
-          ctx.clip();
-          crtajRegionSlojeve(nextRegion);
-          ctx.restore();
-        }
-        crtajParkGranicu(transitionSeamX);
-      } else {
-        crtajRegionSlojeve(currentRegion);
-      }
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(0, SIDEWALK_Y, W, 9);
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(0, ROAD_TOP - 3, W, 3);
-
-      if (transitioning && transitionSeamX > -120 && transitionSeamX < W + 120) {
-        crtajVelikiStandZaVodu(transitionSeamX);
-      }
-
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(0, ROAD_TOP, W, BELT_TOP - ROAD_TOP);
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(0, ROAD_TOP + 26, W, BELT_TOP - ROAD_TOP - 26);
-
-      const roadOffset = Math.floor(scrollX) % 54;
-      ctx.fillStyle = '#f8fafc';
-      for (let rx = -roadOffset; rx < W; rx += 54) {
-        ctx.fillRect(rx, ROAD_TOP + 23, 26, 2);
-      }
-
-      if (currentRegion === 1 && !transitioning) {
-        const startLineX = Math.floor(110 - scrollX);
-        if (startLineX > -80 && startLineX < W + 20) {
-          for (let row = 0; row < 9; row++) {
-            ctx.fillStyle = row % 2 === 0 ? '#ffffff' : '#0f172a';
-            ctx.fillRect(startLineX, ROAD_TOP + row * 5, 5, 5);
-            ctx.fillStyle = row % 2 === 1 ? '#ffffff' : '#0f172a';
-            ctx.fillRect(startLineX + 5, ROAD_TOP + row * 5, 5, 5);
-          }
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(startLineX + 3, SIDEWALK_Y - 56, 4, 56);
-          ctx.fillStyle = '#dc2626';
-          ctx.fillRect(startLineX - 16, SIDEWALK_Y - 70, 42, 14);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(startLineX - 16, SIDEWALK_Y - 70, 42, 14);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 6px "Press Start 2P", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('START', startLineX + 5, SIDEWALK_Y - 62);
-        }
-      }
-
-      if (currentRegion === 4) {
-        const finishLineX = finishing
-          ? Math.floor(finishLinePostX)
-          : Math.floor(runner.x + 24 + timeLeft * targetSpeed);
-        if (finishLineX > -50 && finishLineX < W + 40) {
-          for (let row = 0; row < 9; row++) {
-            ctx.fillStyle = row % 2 === 0 ? '#ffffff' : '#0f172a';
-            ctx.fillRect(finishLineX, ROAD_TOP + row * 5, 5, 5);
-            ctx.fillStyle = row % 2 === 1 ? '#ffffff' : '#0f172a';
-            ctx.fillRect(finishLineX + 5, ROAD_TOP + row * 5, 5, 5);
-          }
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(finishLineX + 3, SIDEWALK_Y - 56, 4, 56);
-          ctx.fillStyle = '#9333ea';
-          ctx.fillRect(finishLineX - 16, SIDEWALK_Y - 70, 42, 14);
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(finishLineX - 16, SIDEWALK_Y - 70, 42, 14);
-          ctx.fillStyle = '#fde047';
-          ctx.font = 'bold 6px "Press Start 2P", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('CILJ', finishLineX + 5, SIDEWALK_Y - 62);
-        }
-      }
-
-      if (aktivniNeboRegion === 4) {
-        ctx.fillStyle = 'rgba(10, 8, 26, 0.22)';
-        ctx.fillRect(0, 0, W, BELT_TOP);
-      }
+// ---------- landmarkovi ----------
+function hram(c, cx, base, t) {
+  const k = (h) => izmagli(h, t);
+  quad(c, cx - 30, base - 22, 60, 22, k('#cfcabc'));
+  poly(c, [[cx - 30, base - 22], [cx, base - 22], [cx, base], [cx - 30, base]], k('#d6d1c3'));
+  poly(c, [[cx, base - 22], [cx + 30, base - 22], [cx + 30, base], [cx, base]], k('#b9b4a6'));
+  for (const s of [-1, 1]) {
+    const mx = cx + s * 22;
+    poly(c, [[mx - 7, base - 22], [mx - 4, base - 29], [mx, base - 31], [mx + 4, base - 29], [mx + 7, base - 22]], k('#c4bfb1'));
+  }
+  quad(c, cx - 14, base - 34, 28, 12, k('#c8c3b4'));
+  poly(c, [[cx - 14, base - 34], [cx - 11, base - 44], [cx - 5, base - 50], [cx, base - 52], [cx, base - 34]], k('#e0dccc'));
+  poly(c, [[cx, base - 52], [cx + 5, base - 50], [cx + 11, base - 44], [cx + 14, base - 34], [cx, base - 34]], k('#b5b0a2'));
+  quad(c, cx - 0.8, base - 62, 1.6, 10, k('#b59a5a'));
+  quad(c, cx - 3, base - 59, 6, 1.6, k('#b59a5a'));
+}
+function beogradjanka(c, x, top, base, t) {
+  betonBlok(c, x, top, 24, base - top, { wall: '#9a978f', stil: 'pojas', fl: 10, d: 5, haze: t, glass: '#34444f', kutija: false });
+  betonBlok(c, x + 4, top - 8, 16, 8, { wall: '#85837c', stil: 'pojas', d: 3, haze: t, kutija: false });
+  poly(c, [[x + 11, top - 8], [x + 13, top - 8], [x + 12, top - 34]], izmagli('#6e7378', t));
+  quad(c, x + 11, top - 36, 2, 3, izmagli('#a84438', t));
+}
+function genex(c, x, base, t) {
+  const o = { stil: 'pojas', fl: 9, d: 5, haze: t, kutija: false };
+  betonBlok(c, x + 34, 50, 16, base - 50, Object.assign({ wall: '#938f86' }, o));
+  betonBlok(c, x, 36, 16, base - 36, Object.assign({ wall: '#a39e93' }, o));
+  betonBlok(c, x + 16, 48, 18, 10, Object.assign({ wall: '#7f7c75' }, o));
+  betonBlok(c, x - 5, 28, 26, 8, Object.assign({ wall: '#7a7870', fl: 8 }, o));
+}
+function gardosKula(c, x, base) {
+  poly(c, [[x, base], [x + 5, base], [x + 5, base - 40], [x, base - 38]], '#b3a88c');
+  poly(c, [[x + 5, base], [x + 15, base], [x + 15, base - 40], [x + 5, base - 40]], '#cdc3a6');
+  poly(c, [[x + 15, base], [x + 20, base], [x + 20, base - 38], [x + 15, base - 40]], '#968d75');
+  quad(c, x + 8, base - 30, 4, 6, '#3d4248');
+  quad(c, x - 2, base - 41, 24, 3, '#a39a80');
+  poly(c, [[x - 2, base - 41], [x + 10, base - 43], [x + 10, base - 60]], '#8a4e3c');
+  poly(c, [[x + 10, base - 43], [x + 22, base - 41], [x + 10, base - 60]], '#6b3b2e');
+}
+function kucicaFar(c, x, y, w, h, wall, roof, t) {
+  poly(c, [[x, y], [x + w / 2, y], [x + w / 2, y + h], [x, y + h]], izmagli(wall, t));
+  poly(c, [[x + w / 2, y], [x + w, y], [x + w, y + h], [x + w / 2, y + h]], izmagli(shade(wall, -0.18), t));
+  poly(c, [[x - 1, y], [x + w / 2, y - 5], [x + w / 2, y]], izmagli(roof, t));
+  poly(c, [[x + w / 2, y - 5], [x + w + 1, y], [x + w / 2, y]], izmagli(shade(roof, -0.25), t));
+}
+function splav(c, x, y) {
+  quad(c, x, y, 56, 5, '#454a50');
+  quad(c, x + 3, y - 12, 50, 12, '#8a8982');
+  poly(c, [[x + 3, y - 12], [x + 53, y - 12], [x + 3, y]], shade('#8a8982', 0.06));
+  quad(c, x - 1, y - 15, 58, 3, '#5f5e59');
+  for (let wx = x + 7; wx < x + 48; wx += 9) quad(c, wx, y - 9, 5, 5, '#e3c47a');
+  quad(c, x + 22, y - 20, 12, 5, '#5f5e59');
+}
+function zemunKuca(c, x, y, w, h, wall, roof) {
+  const d = 6, rh = 11;
+  poly(c, [[x + w, y], [x + w + d, y - d * 0.5], [x + w + d, y + h - d * 0.5], [x + w, y + h]], shade(wall, -0.28));
+  poly(c, [[x, y], [x + w, y], [x + w, y + h]], shade(wall, 0.06));
+  poly(c, [[x, y], [x + w, y + h], [x, y + h]], shade(wall, -0.05));
+  quad(c, x, y, w, 2, shade(wall, 0.25));
+  quad(c, x, y + Math.floor(h * 0.45), w, 1, shade(wall, 0.2));
+  const A = [x - 2, y], B = [x + w + 2, y], C = [x + w - 6, y - rh], D = [x + 6, y - rh];
+  poly(c, [A, B, C], shade(roof, 0.08));
+  poly(c, [A, C, D], shade(roof, -0.08));
+  const E = [x + w + d, y - d * 0.5], C2 = [x + w - 6 + d, y - rh - d * 0.5], D2 = [x + 6 + d, y - rh - d * 0.5];
+  poly(c, [B, E, C], shade(roof, -0.3));
+  poly(c, [E, C2, C], shade(roof, -0.38));
+  poly(c, [D, C, C2, D2], shade(roof, 0.15));
+  quad(c, x + w - 16, y - rh - 4, 4, 8, '#6f6459');
+  for (let wy = y + 8; wy < y + h - 16; wy += 15) {
+    for (let wx = x + 7; wx + 8 < x + w - 2; wx += 14) {
+      quad(c, wx - 2, wy, 2, 9, '#66755c');
+      quad(c, wx, wy, 6, 9, '#2f3a44');
+      poly(c, [[wx, wy], [wx + 4, wy], [wx, wy + 5]], '#6f8190');
+      quad(c, wx + 6, wy, 2, 9, '#66755c');
+      quad(c, wx - 2, wy + 9, 10, 1, '#d8d0bc');
     }
+  }
+  quad(c, x + Math.floor(w / 2) - 4, y + h - 13, 8, 13, '#4a3b30');
+}
+function hotelMoskva(c, x, y, w, h, noc) {
+  const wall = '#7c4a40', trim = '#cbbf9f', d = 6;
+  poly(c, [[x + w, y], [x + w + d, y - d * 0.5], [x + w + d, y + h - d * 0.5], [x + w, y + h]], shade(wall, -0.32));
+  poly(c, [[x, y], [x + w, y], [x + w, y + h]], shade(wall, 0.05));
+  poly(c, [[x, y], [x + w, y + h], [x, y + h]], shade(wall, -0.05));
+  poly(c, [[x - 2, y], [x + w + 2, y], [x + w - 8, y - 14], [x + 8, y - 14]], '#43504e');
+  poly(c, [[x + w + 2, y], [x + w + d, y - d * 0.5], [x + w - 8 + d, y - 14 - d * 0.5], [x + w - 8, y - 14]], '#37423f');
+  for (const gx of [x + 10, x + w - 26]) {
+    poly(c, [[gx, y], [gx + 14, y], [gx + 7, y - 13]], trim);
+    quad(c, gx + 5, y - 5, 4, 5, '#2a2e33');
+  }
+  quad(c, x + w / 2 - 9, y - 26, 18, 14, shade(wall, 0.04));
+  poly(c, [[x + w / 2 - 11, y - 26], [x + w / 2 + 11, y - 26], [x + w / 2, y - 38]], '#43504e');
+  quad(c, x, y, w, 3, trim);
+  quad(c, x, y + Math.floor(h * 0.5), w, 2, trim);
+  quad(c, x, y + h - 20, w, 2, trim);
+  const rnd = seedRnd(x * 13 + y);
+  for (let wy = y + 8; wy < y + h - 24; wy += 14) {
+    for (let wx = x + 6; wx + 7 < x + w - 4; wx += 11) {
+      quad(c, wx - 1, wy - 1, 9, 12, trim);
+      quad(c, wx, wy, 7, 10, (noc && rnd() < 0.55) ? '#e0bd68' : '#2f3a44');
+    }
+  }
+  quad(c, x + 5, y + h - 18, w - 10, 18, '#22252a');
+  quad(c, x + 8, y + h - 15, w - 16, 11, noc ? '#c9a95e' : '#3a4651');
+}
+
+// ---------- ulična oprema ----------
+function drvo(c, x, baseY, h, col) {
+  const r = h * 0.3, yc = baseY - h * 0.62;
+  quad(c, x - 1, baseY - h * 0.45, 2, h * 0.45, '#4a4036');
+  poly(c, [[x - r, yc + r * 0.4], [x - r * 0.8, yc - r * 0.6], [x - r * 0.2, yc - r * 1.2], [x, yc - r * 1.25], [x, yc + r * 0.9], [x - r * 0.5, yc + r * 0.8]], shade(col, 0.1));
+  poly(c, [[x, yc - r * 1.25], [x + r * 0.3, yc - r * 1.1], [x + r * 0.9, yc - r * 0.5], [x + r, yc + r * 0.4], [x + r * 0.5, yc + r * 0.8], [x, yc + r * 0.9]], shade(col, -0.2));
+  poly(c, [[x - r * 0.5, yc - r * 0.2], [x - r * 0.1, yc - r * 0.9], [x + r * 0.3, yc - r * 0.2]], shade(col, 0.22));
+}
+function topola(c, x, baseY, h, col) {
+  const r = h * 0.12;
+  quad(c, x - 0.8, baseY - h * 0.2, 1.6, h * 0.2, '#4a4036');
+  poly(c, [[x, baseY - h], [x - r, baseY - h * 0.7], [x - r * 1.1, baseY - h * 0.4], [x - r * 0.6, baseY - h * 0.2], [x, baseY - h * 0.18]], shade(col, 0.08));
+  poly(c, [[x, baseY - h], [x + r, baseY - h * 0.7], [x + r * 1.1, baseY - h * 0.4], [x + r * 0.6, baseY - h * 0.2], [x, baseY - h * 0.18]], shade(col, -0.22));
+}
+function lampa(c, x, noc) {
+  const y0 = SIDEWALK_Y;
+  if (noc) sjaj(c, x + 6, y0 - 29, 13, 'rgba(240,210,130,0.16)');
+  quad(c, x - 1, y0 - 32, 2, 32, '#3b3f45');
+  quad(c, x - 1, y0 - 32, 8, 2, '#3b3f45');
+  quad(c, x + 3, y0 - 31, 6, 3, noc ? '#f3dc9a' : '#cfcab8');
+}
+function kontaktna(c, xs) {
+  quad(c, 0, SIDEWALK_Y - 70, 480, 1, '#3a3d42');
+  quad(c, 0, SIDEWALK_Y - 66, 480, 1, '#44484e');
+  for (const px of xs) {
+    quad(c, px - 1, SIDEWALK_Y - 74, 2, 74, '#555a60');
+    quad(c, px - 1, SIDEWALK_Y - 74, 16, 2, '#555a60');
+  }
+}
+function stajaliste(c, bx) {
+  const y0 = SIDEWALK_Y;
+  quad(c, bx, y0 - 34, 42, 3, '#6e6d68');
+  quad(c, bx + 3, y0 - 31, 3, 31, '#4a4e54');
+  quad(c, bx + 36, y0 - 31, 3, 31, '#4a4e54');
+  poly(c, [[bx + 6, y0 - 31], [bx + 36, y0 - 31], [bx + 6, y0 - 10]], 'rgba(150,175,190,0.5)');
+  poly(c, [[bx + 36, y0 - 31], [bx + 36, y0 - 10], [bx + 6, y0 - 10]], 'rgba(120,150,165,0.45)');
+  quad(c, bx + 10, y0 - 9, 22, 3, '#5a5e64');
+  quad(c, bx - 8, y0 - 44, 2, 44, '#4a4e54');
+  quad(c, bx - 12, y0 - 52, 10, 9, '#3d6a8f');
+}
+function kiosk(c, x) {
+  const y0 = SIDEWALK_Y;
+  quad(c, x, y0 - 22, 24, 22, '#6f7b6c');
+  poly(c, [[x, y0 - 22], [x + 24, y0 - 22], [x + 24, y0 - 11]], shade('#6f7b6c', 0.08));
+  quad(c, x + 3, y0 - 17, 18, 8, '#2d343a');
+  poly(c, [[x - 2, y0 - 20], [x + 26, y0 - 20], [x + 28, y0 - 16], [x - 4, y0 - 16]], '#8a4a3e');
+  quad(c, x - 1, y0 - 24, 26, 3, '#575d57');
+}
+function ograda(c) {
+  quad(c, 0, SIDEWALK_Y - 9, 480, 2, '#3d4348');
+  quad(c, 0, SIDEWALK_Y - 4, 480, 1, '#3d4348');
+  for (let px = 4; px < 480; px += 12) {
+    quad(c, px, SIDEWALK_Y - 10, 2, 10, '#3d4348');
+    poly(c, [[px - 1, SIDEWALK_Y - 10], [px + 3, SIDEWALK_Y - 10], [px + 1, SIDEWALK_Y - 13]], '#3d4348');
+  }
+}
+
+// =====================  REGION 1: BULEVAR I CENTAR  =====================
+const farLayerR1 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const kule = [[6, 92, 40, '#a6a49c'], [48, 80, 34, '#b0aca0'], [92, 100, 44, '#9e9c95'], [150, 96, 30, '#a9a69c'],
+                [244, 86, 38, '#a1a098'], [286, 98, 36, '#aaa79d'], [360, 78, 34, '#a0a29e'], [398, 94, 40, '#a8a49a'], [440, 84, 38, '#9c9b95']];
+  for (const [bx, by, bw, col] of kule) betonBlok(c, bx, by, bw, SIDEWALK_Y - by, { wall: col, stil: 'prozori', fl: 10, d: 4, haze: 0.55, kutija: false });
+  quad(c, 174, 122, 72, SIDEWALK_Y - 122, izmagli('#7f8a72', 0.5));
+  hram(c, 210, 122, 0.45);
+  beogradjanka(c, 330, 34, SIDEWALK_Y, 0.5);
+});
+
+const midLayerR1 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const lista = [
+    [0, 70, 62, '#a5a299', 'prozori', 12, false], [66, 96, 50, '#b0a99a', 'pojas', 11, false],
+    [120, 56, 60, '#9a9892', 'lodje', 12, false], [232, 84, 54, '#a8a49a', 'resetka', 12, false],
+    [294, 60, 56, '#9d9b94', 'prozori', 12, true], [358, 90, 52, '#8f9298', 'pojas', 11, false],
+    [418, 66, 54, '#a39d90', 'lodje', 12, false]
+  ];
+  for (const [x, y, w, wall, stil, fl, pil] of lista) betonBlok(c, x, y, w, SIDEWALK_Y - y, { wall, stil, fl, pilotis: pil, d: 6 });
+  betonBlok(c, 240, 70, 36, 14, { wall: '#98968e', stil: 'pojas', fl: 10, d: 5, kutija: false });
+  for (const tx of [116, 230, 352, 414]) drvo(c, tx, SIDEWALK_Y, 40, '#6b7a55');
+  kiosk(c, 96);
+  stajaliste(c, 190);
+  for (const lx of [24, 272, 388]) lampa(c, lx, false);
+  kontaktna(c, [40, 160, 280, 400]);
+});
+
+// =====================  REGION 2: NOVI BEOGRAD  =====================
+const farLayerR2 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const ploce = [[96, 84, 46, '#a6a39a'], [212, 70, 40, '#9d9c97'], [262, 90, 50, '#aaa69c'], [420, 76, 48, '#a2a29c']];
+  for (const [bx, by, bw, col] of ploce) betonBlok(c, bx, by, bw, SIDEWALK_Y - by, { wall: col, stil: 'lodje', fl: 10, d: 4, haze: 0.55, kutija: false });
+  betonBlok(c, 36, 26, 22, SIDEWALK_Y - 26, { wall: '#6f747a', stil: 'pojas', fl: 9, d: 4, haze: 0.5, glass: '#2b3a46', kutija: false });
+  poly(c, [[46, 26], [48, 26], [47, 6]], izmagli('#6e7378', 0.5));
+  genex(c, 326, SIDEWALK_Y, 0.5);
+  poly(c, [[150, 30], [152, 30], [144, SIDEWALK_Y]], izmagli('#8a9096', 0.55));
+  poly(c, [[152, 30], [154, 30], [160, SIDEWALK_Y]], izmagli('#6f757b', 0.55));
+});
+
+const midLayerR2 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const lista = [
+    [4, 50, 74, '#a8a59c', 'lodje', 12, false], [84, 70, 60, '#9b9a95', 'pojas', 11, false],
+    [150, 38, 56, '#a09c92', 'lodje', 12, false], [212, 76, 66, '#94928c', 'prozori', 12, true],
+    [284, 48, 64, '#a7a398', 'lodje', 12, false], [354, 64, 62, '#9a9ca0', 'resetka', 12, false],
+    [422, 56, 50, '#a4a095', 'lodje', 12, false]
+  ];
+  for (const [x, y, w, wall, stil, fl, pil] of lista) betonBlok(c, x, y, w, SIDEWALK_Y - y, { wall, stil, fl, pilotis: pil, d: 7 });
+  quad(c, 0, SIDEWALK_Y - 6, 480, 6, '#6d7a5c');
+  for (let gx = 0; gx < 480; gx += 40) poly(c, [[gx, SIDEWALK_Y], [gx + 20, SIDEWALK_Y], [gx + 10, SIDEWALK_Y - 6]], '#5f6b50');
+  for (const tx of [80, 146, 208, 280, 350, 418]) topola(c, tx, SIDEWALK_Y, 56, '#5f6f4c');
+  for (const tx of [40, 250, 460]) drvo(c, tx, SIDEWALK_Y, 38, '#6b7a55');
+  for (const lx of [20, 120, 330]) lampa(c, lx, false);
+});
+
+// =====================  REGION 3: ZEMUNSKI KEJ  =====================
+// kuća sa varijacijama krova i detalja: tip = 'hip' | 'gable' | 'mansard' | 'ravan'
+// o: { rh, balkon, arkada, kulica }
+function zemunKuca2(c, x, y, w, h, wall, roof, o) {
+  o = o || {};
+  const tip = o.tip || 'hip', d = 6, rh = o.rh || 11;
+  const trim = shade(wall, 0.28);
+  poly(c, [[x + w, y], [x + w + d, y - d * 0.5], [x + w + d, y + h - d * 0.5], [x + w, y + h]], shade(wall, -0.28));
+  poly(c, [[x, y], [x + w, y], [x + w, y + h]], shade(wall, 0.06));
+  poly(c, [[x, y], [x + w, y + h], [x, y + h]], shade(wall, -0.05));
+
+  if (tip === 'hip') {
+    const A = [x - 2, y], B = [x + w + 2, y], C = [x + w - 6, y - rh], D = [x + 6, y - rh];
+    poly(c, [A, B, C], shade(roof, 0.08));
+    poly(c, [A, C, D], shade(roof, -0.08));
+    const E = [x + w + d, y - d * 0.5], C2 = [x + w - 6 + d, y - rh - d * 0.5], D2 = [x + 6 + d, y - rh - d * 0.5];
+    poly(c, [B, E, C], shade(roof, -0.3));
+    poly(c, [E, C2, C], shade(roof, -0.38));
+    poly(c, [D, C, C2, D2], shade(roof, 0.15));
+    quad(c, x + w - 16, y - rh - 4, 4, 8, '#6f6459');
+  } else if (tip === 'gable') {
+    poly(c, [[x, y], [x + w / 2, y], [x + w / 2, y - rh]], shade(wall, 0.08));
+    poly(c, [[x + w / 2, y], [x + w, y], [x + w / 2, y - rh]], shade(wall, -0.04));
+    poly(c, [[x + w, y], [x + w + d, y - d * 0.5], [x + w / 2 + d, y - rh - d * 0.5], [x + w / 2, y - rh]], shade(roof, -0.25));
+    poly(c, [[x - 2, y + 2], [x + w / 2, y - rh - 2], [x + w / 2, y - rh + 1], [x + 2, y + 2]], roof);
+    poly(c, [[x + w + 2, y + 2], [x + w / 2, y - rh - 2], [x + w / 2, y - rh + 1], [x + w - 2, y + 2]], shade(roof, -0.1));
+    quad(c, x + w / 2 - 2, y - rh * 0.5 - 1, 4, 5, '#2f3a44');
+  } else if (tip === 'mansard') {
+    poly(c, [[x - 2, y], [x + w + 2, y], [x + w - 4, y - rh], [x + 4, y - rh]], roof);
+    poly(c, [[x + w + 2, y], [x + w + d, y - d * 0.5], [x + w - 4 + d, y - rh - d * 0.5], [x + w - 4, y - rh]], shade(roof, -0.3));
+    poly(c, [[x + 4, y - rh], [x + w - 4, y - rh], [x + w - 4 + d, y - rh - d * 0.5], [x + 4 + d, y - rh - d * 0.5]], shade(roof, 0.12));
+    for (const dx of [x + 8, x + w - 18]) {
+      poly(c, [[dx, y - 1], [dx + 10, y - 1], [dx + 5, y - 8]], trim);
+      quad(c, dx + 3, y - 6, 4, 5, '#2a2e33');
+    }
+  } else {
+    quad(c, x - 1, y - 2, w + 2, 4, trim);
+    poly(c, [[x - 1, y - 2], [x + d, y - 2 - d * 0.5], [x + w + d, y - 2 - d * 0.5], [x + w + 1, y - 2]], shade(wall, 0.2));
+    poly(c, [[x + w / 2 - 9, y - 2], [x + w / 2 + 9, y - 2], [x + w / 2, y - 10]], trim);
+  }
+
+  if (o.kulica) {
+    quad(c, x + w - 14, y - 14, 12, 14, shade(wall, 0.02));
+    poly(c, [[x + w - 2, y - 14], [x + w, y - 14 - 1], [x + w, y - 1], [x + w - 2, y]], shade(wall, -0.28));
+    poly(c, [[x + w - 16, y - 14], [x + w - 1, y - 14], [x + w - 8, y - 29]], roof);
+    poly(c, [[x + w - 8, y - 29], [x + w - 1, y - 14], [x + w - 8, y - 14]], shade(roof, -0.25));
+    quad(c, x + w - 10, y - 11, 4, 6, '#2a2e33');
+  }
+
+  quad(c, x, y, w, 2, trim);
+  quad(c, x, y + Math.floor(h * 0.45), w, 1, shade(wall, 0.2));
+
+  const donja = o.arkada ? 18 : 16;
+  for (let wy = y + 8; wy < y + h - donja; wy += 15) {
+    for (let wx = x + 7; wx + 8 < x + w - 2; wx += 14) {
+      quad(c, wx - 2, wy, 2, 9, '#66755c');
+      quad(c, wx, wy, 6, 9, '#2f3a44');
+      poly(c, [[wx, wy], [wx + 4, wy], [wx, wy + 5]], '#6f8190');
+      quad(c, wx + 6, wy, 2, 9, '#66755c');
+      quad(c, wx - 2, wy + 9, 10, 1, '#d8d0bc');
+    }
+  }
+  if (o.balkon && h > 50) {
+    const by = y + 8 + 15 + 9;
+    quad(c, x + w / 2 - 9, by, 18, 2, '#3d4348');
+    quad(c, x + w / 2 - 9, by - 4, 18, 1, '#3d4348');
+    for (let bx = x + w / 2 - 8; bx < x + w / 2 + 9; bx += 4) quad(c, bx, by - 4, 1, 4, '#3d4348');
+  }
+  if (o.arkada) {
+    quad(c, x, y + h - 20, w, 2, trim);
+    for (let ax = x + 4; ax + 9 <= x + w - 3; ax += 13) {
+      quad(c, ax, y + h - 12, 9, 12, '#2a2e33');
+      poly(c, [[ax, y + h - 12], [ax + 4.5, y + h - 17], [ax + 9, y + h - 12]], '#2a2e33');
+    }
+  } else {
+    quad(c, x + Math.floor(w / 2) - 4, y + h - 13, 8, 13, '#4a3b30');
+  }
+}
+function klupa(c, x) {
+  quad(c, x, SIDEWALK_Y - 7, 14, 2, '#5a4a3a');
+  quad(c, x, SIDEWALK_Y - 11, 14, 1.5, '#5a4a3a');
+  quad(c, x + 1, SIDEWALK_Y - 5, 1.5, 5, '#3d4348');
+  quad(c, x + 11.5, SIDEWALK_Y - 5, 1.5, 5, '#3d4348');
+}
+function brodTeretni(c, x, y, t) {
+  const k = (h) => izmagli(h, t);
+  poly(c, [[x, y], [x + 62, y], [x + 55, y + 6], [x + 7, y + 6]], k('#4a4f55'));
+  quad(c, x, y - 1, 62, 2, k('#7a2f2a'));
+  quad(c, x + 8, y - 7, 16, 6, k('#8a8478'));
+  quad(c, x + 26, y - 7, 16, 6, k('#6e7a82'));
+  quad(c, x + 46, y - 11, 12, 10, k('#cfcdc4'));
+  quad(c, x + 49, y - 8, 6, 3, k('#2a2e33'));
+  quad(c, x + 51, y - 16, 3, 5, k('#3d4348'));
+}
+
+const farLayerR3 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const rnd = seedRnd(303);
+  // suprotna obala: izmaglica i šuma
+  quad(c, 0, 112, 480, 12, izmagli('#7e8a74', 0.45));
+  for (let x = 0; x < 480; x += 16) {
+    const hh = 6 + rnd() * 8;
+    poly(c, [[x, 112], [x + 8, 112 - hh], [x + 16, 112]], izmagli(rnd() < 0.5 ? '#74806a' : '#6a7660', 0.45));
+  }
+  // Gardoš
+  poly(c, [[110, 122], [250, 78], [250, 122]], izmagli('#7b8466', 0.35));
+  poly(c, [[250, 78], [400, 122], [250, 122]], izmagli('#646d52', 0.35));
+  const kz = [['#c4b48f', '#8a5442'], ['#b7b9a4', '#7d4c3d'], ['#c9b9a0', '#8f5a45'], ['#aeb4a8', '#80513f']];
+  let i = 0;
+  for (let hx = 150; hx < 345; hx += 17) {
+    if (hx > 226 && hx < 262) continue;
+    const yb = 78 + Math.abs(hx + 6 - 250) * 0.3 + 8;
+    const p = kz[i++ % kz.length];
+    kucicaFar(c, hx, yb, 12, 9, p[0], p[1], 0.4);
+  }
+  gardosKula(c, 240, 88);
+
+  // reka: široka, sa horizontom i odsjajima
+  quad(c, 0, 122, 480, SIDEWALK_Y - 122, '#6d8791');
+  for (let x = 0; x < 480; x += 24) {
+    poly(c, [[x, 122], [x + 12, 122], [x + 6, SIDEWALK_Y]], '#7d98a2');
+    poly(c, [[x + 12, 122], [x + 24, 122], [x + 18, SIDEWALK_Y]], '#5f7882');
+    poly(c, [[x + 6, SIDEWALK_Y], [x + 18, SIDEWALK_Y], [x + 12, 140]], '#6d8791');
+  }
+  quad(c, 0, 122, 480, 3, '#9fb4ba');
+  for (let k = 0; k < 22; k++) {
+    const sx = rnd() * 470, sy = 128 + rnd() * 32;
+    poly(c, [[sx, sy], [sx + 16, sy], [sx + 12, sy + 1.5], [sx - 4, sy + 1.5]], 'rgba(235,240,235,0.22)');
+  }
+
+  // plovila
+  brodTeretni(c, 150, 130, 0.3);
+  splav(c, 30, 152);
+  splav(c, 110, 148);
+  splav(c, 372, 152);
+  poly(c, [[300, 152], [326, 152], [321, 157], [304, 157]], '#d8d5ca');
+  poly(c, [[304, 157], [321, 157], [319, 159], [306, 159]], '#7a3b34');
+  poly(c, [[309, 152], [317, 152], [315, 146], [311, 146]], '#b9b6ac');
+  poly(c, [[440, 140], [458, 140], [454, 144], [444, 144]], '#cfcdc4');
+  quad(c, 448, 130, 1.5, 10, '#6e7378');
+  poly(c, [[449.5, 131], [449.5, 139], [456, 139]], '#e6e3d8');
+});
+
+const midLayerR3 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const SY = SIDEWALK_Y;
+  // tri grupe zgrada, između njih ostaju prolazi kroz koje se vidi reka
+  zemunKuca2(c, 0, 92, 46, SY - 92, '#c4b48f', '#8a5442', { tip: 'hip', balkon: true });
+  zemunKuca2(c, 50, 84, 40, SY - 84, '#b7b9a4', '#7d4c3d', { tip: 'gable', rh: 13 });
+
+  zemunKuca2(c, 152, 100, 54, SY - 100, '#c9b9a0', '#8f5a45', { tip: 'hip', arkada: true });
+  zemunKuca2(c, 210, 82, 40, SY - 82, '#aeb4a8', '#80513f', { tip: 'ravan', kulica: true });
+
+  zemunKuca2(c, 314, 88, 50, SY - 88, '#c2ad8e', '#4d5a58', { tip: 'mansard', balkon: true });
+  betonBlok(c, 368, 82, 46, SY - 82, { wall: '#a39e92', stil: 'pojas', fl: 11, d: 6 });
+  zemunKuca2(c, 418, 98, 40, SY - 98, '#bdb69c', '#7d4c3d', { tip: 'gable', rh: 10 });
+
+  // prolazi ka reci: drveće, klupe, kiosk, fenjeri
+  for (const tx of [108, 146, 294, 472]) drvo(c, tx, SY, 40, '#6b7a55');
+  kiosk(c, 262);
+  klupa(c, 124);
+  klupa(c, 276);
+  ograda(c);
+  for (const lx of [118, 296, 440]) lampa(c, lx, false);
+});
+
+// =====================  REGION 4: TERAZIJE (NOĆ)  =====================
+const farLayerR4 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const zid = ['#2b2f38', '#31343c', '#282b33', '#343842'];
+  const kule = [[0, 70, 52], [56, 56, 40], [100, 84, 60], [168, 66, 44], [216, 90, 48], [352, 60, 46], [402, 78, 78]];
+  kule.forEach(([bx, by, bw], i) => {
+    betonBlok(c, bx, by, bw, SIDEWALK_Y - by, { wall: zid[i % zid.length], stil: 'prozori', fl: 10, d: 4, haze: 0.3, hazeCol: '#2a2438', noc: true, kutija: false });
+  });
+  betonBlok(c, 300, 34, 26, SIDEWALK_Y - 34, { wall: '#4a4a4c', stil: 'prozori', fl: 9, d: 5, haze: 0.25, hazeCol: '#2a2438', noc: true, kutija: false });
+  betonBlok(c, 305, 24, 16, 10, { wall: '#434345', stil: 'pojas', d: 3, haze: 0.25, hazeCol: '#2a2438', kutija: false });
+  poly(c, [[312, 24], [314, 24], [313, 6]], '#5a5e66');
+  quad(c, 312, 4, 2, 3, '#a84438');
+});
+
+const midLayerR4 = napraviSloj(480, SIDEWALK_Y, (c) => {
+  const lista = [
+    [4, 60, 68, '#6b6a68', 'prozori', 12, false], [152, 72, 58, '#5f6064', 'pojas', 11, false],
+    [216, 48, 60, '#6a6764', 'lodje', 12, true], [282, 66, 56, '#66676b', 'resetka', 12, false],
+    [344, 56, 64, '#68665f', 'prozori', 12, true], [414, 70, 58, '#5e6166', 'pojas', 11, false]
+  ];
+  for (const [x, y, w, wall, stil, fl, pil] of lista) betonBlok(c, x, y, w, SIDEWALK_Y - y, { wall, stil, fl, pilotis: pil, d: 7, noc: true, glass: '#1f2830' });
+  hotelMoskva(c, 76, 52, 70, SIDEWALK_Y - 52, true);
+  quad(c, 0, SIDEWALK_Y - 12, 480, 3, '#2f3338');
+  for (let ox = 0; ox < 480; ox += 14) quad(c, ox, SIDEWALK_Y - 12, 2, 12, '#23262b');
+  const odela = ['#4b4f57', '#5a4a45', '#43505a', '#59554a', '#4a4458'];
+  for (let px = 8; px < 472; px += 16) {
+    const col = odela[Math.floor(px / 16) % odela.length];
+    poly(c, [[px, SIDEWALK_Y - 12], [px + 4, SIDEWALK_Y - 24], [px + 8, SIDEWALK_Y - 12]], col);
+    poly(c, [[px + 4, SIDEWALK_Y - 24], [px + 8, SIDEWALK_Y - 12], [px + 4, SIDEWALK_Y - 12]], shade(col, -0.25));
+    poly(c, [[px + 4, SIDEWALK_Y - 32], [px + 7, SIDEWALK_Y - 28], [px + 4, SIDEWALK_Y - 24], [px + 1, SIDEWALK_Y - 28]], '#b89880');
+  }
+  for (const lx of [30, 150, 276, 400]) lampa(c, lx, true);
+  kontaktna(c, [60, 190, 320, 450]);
+});
+
+function crtajSloj(layer, offset, y, tc) {
+  const g = tc || ctx;
+  const off = Math.floor(offset) % layer.width;
+  g.drawImage(layer, -off, y);
+  g.drawImage(layer, layer.width - off, y);
+}
+
+// ceo region (nebo + oblaci + slojevi + noćni tonirani sloj) na zadati kontekst
+function crtajRegionCeo(reg, tc) {
+  const far = [null, farLayerR1, farLayerR2, farLayerR3, farLayerR4][reg];
+  const mid = [null, midLayerR1, midLayerR2, midLayerR3, midLayerR4][reg];
+  tc.drawImage(skyLayers[reg], 0, 0);
+  tc.globalAlpha = reg === 4 ? 0.25 : 0.85;
+  crtajSloj(cloudsLayer, scrollX * 0.08, 0, tc);
+  tc.globalAlpha = 1;
+  crtajSloj(far, scrollX * 0.22, 0, tc);
+  crtajSloj(mid, scrollX * 0.62, 0, tc);
+  if (reg === 4) {
+    tc.fillStyle = 'rgba(10, 8, 26, 0.12)';
+    tc.fillRect(0, 0, W, SIDEWALK_Y);
+  }
+}
+
+// pomoćni sloj za meko preliv između regiona
+const prelazSloj = document.createElement('canvas');
+prelazSloj.width = W;
+prelazSloj.height = SIDEWALK_Y;
+const prelazCtx = prelazSloj.getContext('2d');
+const PRELAZ_ŠIRINA = 120;
+
+// ---------- PARK PRELAZ ----------
+function crtajParkGranicu(centerX) {
+  const px = Math.floor(centerX - 80);
+  const pw = 160;
+  const SY = SIDEWALK_Y;
+  // nisko, izmagljeno zelenilo: prelaz između regiona bez velike zelene mase koja preseca pozadinu
+  const g = (h) => izmagli(h, 0.35);
+  poly(ctx, [[px - 10, SY], [px + 45, SY - 26], [px + 95, SY]], g('#7d8a66'));
+  poly(ctx, [[px + 45, SY - 26], [px + 95, SY], [px + 45, SY]], g('#5f6b4e'));
+  poly(ctx, [[px + 65, SY], [px + 118, SY - 22], [px + pw + 10, SY]], g('#6f7c5a'));
+  poly(ctx, [[px + 118, SY - 22], [px + pw + 10, SY], [px + 118, SY]], g('#4f5a42'));
+  poly(ctx, [[px - 6, SY], [px + 8, SY - 8], [px + pw - 8, SY - 8], [px + pw + 6, SY]], g('#5f6b4e'));
+  for (const tx of [px + 4, px + 70, px + 150]) drvo(ctx, tx, SY, 44, '#5f6f4c');
+}
+
+function crtajVelikiStandZaVodu(centerX) {
+  const sx = Math.floor(centerX - 72);
+  const baseY = SIDEWALK_Y + 7;
+  const metal = '#4a4e54';
+
+  // providan stand: samo okvir, polu-providna platnena nadstrešnica i staklene ivice, pozadina se vidi kroz njega
+  for (const tx of [sx, sx + 74]) {
+    // samo kratak prugasti volan na vrhu, ispod njega je otvoreno
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    for (let i = 0, k = 0; i < 68; i += 12, k++) {
+      poly(ctx, [[tx + i, baseY - 52], [tx + i + 12, baseY - 52], [tx + i + 12, baseY - 46], [tx + i + 6, baseY - 43], [tx + i, baseY - 46]],
+        k % 2 ? '#e6e3d8' : '#3f6f8a');
+    }
+    ctx.restore();
+    quad(ctx, tx - 1, baseY - 53, 70, 1.5, metal);
+    quad(ctx, tx + 3, baseY - 40, 2, 40, metal);
+    quad(ctx, tx + 63, baseY - 40, 2, 40, metal);
+    // stakleni paravan
+    // sto
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    poly(ctx, [[tx + 6, baseY - 16], [tx + 62, baseY - 16], [tx + 66, baseY - 11], [tx + 2, baseY - 11]], '#cfcdc4');
+    poly(ctx, [[tx + 2, baseY - 11], [tx + 66, baseY - 11], [tx + 66, baseY - 8], [tx + 2, baseY - 8]], '#9d9b94');
+    ctx.restore();
+    quad(ctx, tx + 10, baseY - 8, 2, 8, metal);
+    quad(ctx, tx + 55, baseY - 8, 2, 8, metal);
+    for (let cx = 12; cx <= 52; cx += 8) {
+      poly(ctx, [[tx + cx, baseY - 22], [tx + cx + 5, baseY - 22], [tx + cx + 4, baseY - 16], [tx + cx + 1, baseY - 16]], 'rgba(140,195,216,0.75)');
+      quad(ctx, tx + cx, baseY - 23, 5, 1, 'rgba(230,228,220,0.9)');
+    }
+  }
+
+  // natpis bez pune podloge: samo providan okvir i tekst sa tamnom ivicom
+  ctx.font = 'bold 6px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillText('VODA / OKREPA', sx + 73, baseY - 57);
+  ctx.fillStyle = '#e6f3f8';
+  ctx.fillText('VODA / OKREPA', sx + 72, baseY - 58);
+  quad(ctx, sx + 40, baseY - 52, 1.5, 4, metal);
+  quad(ctx, sx + 103, baseY - 52, 1.5, 4, metal);
+
+  const volonteri = [
+    { vx: sx + 22, majica: '#d4b44a', glavni: false },
+    { vx: sx + 68, majica: '#4f86a6', glavni: false },
+    { vx: sx + 114, majica: '#d4b44a', glavni: true }
+  ];
+  for (const v of volonteri) {
+    const vx = v.vx;
+    quad(ctx, vx - 3, baseY - 12, 3, 12, '#2b2f38');
+    quad(ctx, vx + 2, baseY - 12, 3, 12, '#23262b');
+    poly(ctx, [[vx - 5, baseY - 28], [vx + 7, baseY - 28], [vx + 9, baseY - 12], [vx - 7, baseY - 12]], v.majica);
+    poly(ctx, [[vx + 1, baseY - 28], [vx + 7, baseY - 28], [vx + 9, baseY - 12], [vx + 1, baseY - 12]], shade(v.majica, -0.2));
+    poly(ctx, [[vx + 1, baseY - 40], [vx + 6, baseY - 34], [vx + 1, baseY - 28], [vx - 4, baseY - 34]], '#d2b49a');
+    poly(ctx, [[vx - 4, baseY - 34], [vx + 1, baseY - 41], [vx + 6, baseY - 34], [vx + 1, baseY - 36]], '#3b2c22');
+    poly(ctx, [[vx - 5, baseY - 25], [vx - 11, baseY - 24], [vx - 11, baseY - 21], [vx - 4, baseY - 22]], '#d2b49a');
+    if (!v.glavni || !waterSplashed) {
+      poly(ctx, [[vx - 14, baseY - 27], [vx - 10, baseY - 27], [vx - 11, baseY - 22], [vx - 13, baseY - 22]], 'rgba(140,195,216,0.85)');
+    }
+  }
+}
+
+// ---------- kapija (start / cilj) ----------
+function crtajKapiju(x, boja, ivica, tekst) {
+  for (let row = 0; row < 9; row++) {
+    ctx.fillStyle = row % 2 === 0 ? '#e6e3d8' : '#1c1e22';
+    ctx.fillRect(x, ROAD_TOP + row * 5, 5, 5);
+    ctx.fillStyle = row % 2 === 1 ? '#e6e3d8' : '#1c1e22';
+    ctx.fillRect(x + 5, ROAD_TOP + row * 5, 5, 5);
+  }
+  quad(ctx, x + 3, SIDEWALK_Y - 56, 4, 56, '#2b2f38');
+  poly(ctx, [[x - 16, SIDEWALK_Y - 70], [x + 26, SIDEWALK_Y - 70], [x + 26, SIDEWALK_Y - 56], [x - 16, SIDEWALK_Y - 56]], boja);
+  poly(ctx, [[x - 16, SIDEWALK_Y - 70], [x + 26, SIDEWALK_Y - 70], [x - 16, SIDEWALK_Y - 56]], shade(boja, 0.15));
+  poly(ctx, [[x + 26, SIDEWALK_Y - 70], [x + 32, SIDEWALK_Y - 63], [x + 26, SIDEWALK_Y - 56]], shade(boja, -0.25));
+  ctx.strokeStyle = ivica;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - 15.5, SIDEWALK_Y - 69.5, 41, 13);
+  ctx.fillStyle = ivica;
+  ctx.font = 'bold 6px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tekst, x + 5, SIDEWALK_Y - 62);
+}
+
+// ---------- glavna pozadina ----------
+function crtajPozadinu() {
+  if (transitioning) {
+    // prethodni region je osnova, sledeći se preliva preko njega kroz širok providni gradijent (bez oštre linije)
+    crtajRegionCeo(prevRegion, ctx);
+
+    prelazCtx.globalCompositeOperation = 'source-over';
+    prelazCtx.clearRect(0, 0, W, SIDEWALK_Y);
+    crtajRegionCeo(nextRegion, prelazCtx);
+    const sx = transitionSeamX, hw = PRELAZ_ŠIRINA / 2;
+    const gr = prelazCtx.createLinearGradient(sx - hw, 0, sx + hw, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(1, 'rgba(0,0,0,1)');
+    prelazCtx.globalCompositeOperation = 'destination-in';
+    prelazCtx.fillStyle = gr;
+    prelazCtx.fillRect(0, 0, W, SIDEWALK_Y);
+    prelazCtx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(prelazSloj, 0, 0);
+
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    crtajParkGranicu(transitionSeamX);
+    ctx.restore();
+  } else {
+    crtajRegionCeo(currentRegion, ctx);
+  }
+
+  // trotoar: betonske ploče
+  ctx.fillStyle = '#a3a19a';
+  ctx.fillRect(0, SIDEWALK_Y, W, 9);
+  const slabOff = Math.floor(scrollX) % 24;
+  for (let x = -slabOff - 24; x < W + 24; x += 24) {
+    poly(ctx, [[x, SIDEWALK_Y], [x + 16, SIDEWALK_Y], [x + 8, SIDEWALK_Y + 9], [x - 8, SIDEWALK_Y + 9]], '#b5b3ac');
+  }
+  ctx.fillStyle = '#7a7872';
+  ctx.fillRect(0, ROAD_TOP - 3, W, 3);
+
+  if (transitioning && transitionSeamX > -120 && transitionSeamX < W + 120) {
+    crtajVelikiStandZaVodu(transitionSeamX);
+  }
+
+  // asfalt
+  ctx.fillStyle = '#3b3d41';
+  ctx.fillRect(0, ROAD_TOP, W, BELT_TOP - ROAD_TOP);
+  ctx.fillStyle = '#2d2f33';
+  ctx.fillRect(0, ROAD_TOP + 26, W, BELT_TOP - ROAD_TOP - 26);
+
+  const roadOffset = Math.floor(scrollX) % 54;
+  for (let rx = -roadOffset; rx < W; rx += 54) {
+    poly(ctx, [[rx, ROAD_TOP + 23], [rx + 26, ROAD_TOP + 23], [rx + 24, ROAD_TOP + 25], [rx - 2, ROAD_TOP + 25]], '#cfcbbd');
+  }
+
+  if (currentRegion === 1 && !transitioning) {
+    const startLineX = Math.floor(110 - scrollX);
+    if (startLineX > -80 && startLineX < W + 20) crtajKapiju(startLineX, '#8f3b31', '#e6e1d2', 'START');
+  }
+
+  if (currentRegion === 4) {
+    const finishLineX = finishing
+      ? Math.floor(finishLinePostX)
+      : Math.floor(runner.x + 24 + timeLeft * targetSpeed);
+    if (finishLineX > -50 && finishLineX < W + 40) crtajKapiju(finishLineX, '#4e3b6b', '#d9c27a', 'CILJ');
+  }
+
+}
 
     // =======================================================
     // 5. 32-BIT PIXEL ART MARATONISTA (IZRAZ I DRUGI VETAR)
