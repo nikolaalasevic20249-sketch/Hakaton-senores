@@ -5,6 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>O nama - BG Maraton</title>
   <link rel="stylesheet" href="pages.css">
+  <style>
+    .tim-lista {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tim-lista li {
+      background-color: #0a0714;
+      border: 2px solid var(--neon-cyan);
+      padding: 14px 16px;
+    }
+
+    .tim-lista strong {
+      color: var(--neon-yellow);
+    }
+
+    .honorable-box {
+      margin-top: 20px;
+      background-color: #0a0714;
+      border: 2px dashed var(--neon-green);
+      padding: 14px 16px;
+    }
+
+    .honorable-box strong {
+      color: var(--neon-green);
+    }
+
+    .moto-citat {
+      color: var(--neon-yellow);
+      font-style: italic;
+    }
+
+    .slika-okvir {
+      margin-top: 18px;
+      padding: 16px;
+      background-color: #0a0714;
+      border: 3px solid var(--neon-pink);
+      box-shadow: 5px 5px 0px #000;
+      text-align: center;
+    }
+
+    .slika-okvir img {
+      max-width: 100%;
+      max-height: 360px;
+      border: 3px solid var(--neon-cyan);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .slika-placeholder {
+      padding: 36px 16px;
+      border: 2px dashed #64748b;
+      color: #94a3b8;
+    }
+  </style>
 </head>
 <body>
 
@@ -14,22 +73,60 @@
       <ul>
         <li><a href="igrica.html">Igrica</a></li>
         <li><a href="info.html">Info</a></li>
-        <li><a href="about.html">O nama</a></li>
+        <li><a href="about.html" class="active">O nama</a></li>
         <li id="nav-nalog"><a href="ulogujse.html">Uloguj se</a></li>
       </ul>
     </nav>
   </header>
 
   <section class="hero">
-    <h1>Beogradski Maraton</h1>
-    <p>Upoznaj najpoznatiju trku u regionu i savladaj pravila naše igrice pre starta.</p>
+    <h1>Tim Señores</h1>
+    <p>Upoznaj ekipu koja stoji iza igrice i sajta za Beogradski maraton.</p>
   </section>
 
   <main class="glavni-sadrzaj">
+    <!-- KARTICA 1: O TIMU -->
     <div class="kartica">
-      <h2>O Beogradskom maratonu</h2>
-      <p>Beogradski maraton je najveći i najmasovniji sportski događaj u Srbiji, koji se tradicionalno održava svakog proleća od 1988. godine. Trasa prolazi kroz najlepše delove grada — od Bulevara kralja Aleksandra, preko Slavije i Brankovog mosta, pa sve do Novog Beograda.</p>
-      <p>Pored glavne maratonske trke (42,2 km), učesnici se takmiče i u polumaratonu (21,1 km), trci na 10 km, kao i u Trci zadovoljstva.</p>
+      <h2>O nama — Tim Señores</h2>
+      <p>
+        Mi smo <strong>Señores</strong> — ekipa od četvorice drugova koja je odlučila da napravi svoju igricu za Beogradski maraton. Ime tima je nastalo skroz spontano po našem originalnom „señoru”, a glavni moto nam je: <span class="moto-citat">trčimo maraton u kodu, sprintamo pred samo finale.</span>
+      </p>
+
+      <h3 style="margin-top: 22px; color: var(--neon-cyan);">Ko je ko u timu:</h3>
+      <ul class="tim-lista">
+        <li>
+          <strong>Igor (Šef / Originalni Señor):</strong> Glavni lik ekipe. Radio je na dizajnu i izgledu igrice, a na njemu je i najveći deo priče kad dođe vreme da sve ovo predstavimo pred žirijem.
+        </li>
+        <li>
+          <strong>Uroš (Code &amp; Logic Architect):</strong> Hardcore programer i veliki fan igrica. Dok mi biramo boje i piksele, on drži logiku, bazu i sve ispod haube da radi bez greške.
+        </li>
+        <li>
+          <strong>Nikola (Frontend Wizard &amp; Morale Officer):</strong> Jedan od glavnih ljudi za frontend — njegov uticaj na to kako ceo projekat izgleda i radi je ogroman. Uz to je i najsmešniji u ekipi i glavni razlog zašto nećemo zaspati na finalu.
+        </li>
+        <li>
+          <strong>Petar (Jack of All Trades):</strong> Univerzalac u timu — pomalo frontend, malo struktura i sređivanje svega što zatreba usput. Veliki deo samog sajta je njegovo delo.
+        </li>
+      </ul>
+
+      <div class="honorable-box">
+        <strong>Honorable Mention — Gemini AI:</strong> Nezvanični peti član koji nam je pomagao oko koda i bagova kad zapne u kasne sate.
+      </div>
+    </div>
+
+    <!-- KARTICA 2: INSPIRACIJA + PROSTOR ZA SLIKU -->
+    <div class="kartica" style="margin-top: 24px;">
+      <h2>Posebna inspiracija — Uroš</h2>
+      <p>
+        Dok mi ovaj maraton trčimo na tastaturi sa <strong>W, A, S i D</strong>, naš drug <strong>Uroš</strong> je zapravo istrčao pravi <strong>polumaraton</strong>. On nam je bio glavna inspiracija za celu ideju i pokazao nam kako to stvarno izgleda kad izađeš na stazu.
+      </p>
+
+      <div class="slika-okvir">
+        <!-- Kada ubaciš sliku u folder sajta (npr. uros.jpg), obriši ovaj div ispod i otkomentariši <img> liniju -->
+        <div class="slika-placeholder">
+          [ Ovde ubacujemo Uroševu sliku ]
+        </div>
+        <!-- <img src="uros.jpg" alt="Naš drug Uroš na polumaratonu"> -->
+      </div>
     </div>
   </main>
 
