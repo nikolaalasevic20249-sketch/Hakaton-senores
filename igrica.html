@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sr">
 <head>
@@ -371,7 +370,6 @@
       <div id="game-shell">
         <div id="game-viewport">
           <canvas id="gameCanvas" width="480" height="270"></canvas>
-          <div id="crt-overlay"></div>
           <div id="ekran-poruka"></div>
 
           <div id="region-banner">
@@ -759,8 +757,6 @@
       const ok = await sacuvajRezultat(ulogovani, poslednjiProcenat);
       if (ok) {
         btnLeaderboardAkcija.textContent = 'DODATO U LEADERBOARD!';
-        spawnKonfeti(70);
-        pokreniAnimacijuEfekata();
       } else {
         btnLeaderboardAkcija.disabled = false;
         btnLeaderboardAkcija.textContent = 'DODAJ U LEADERBOARD';
@@ -1503,23 +1499,6 @@
     const CODE_TO_KEY = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D' };
     let lineFlash = 0;
 
-    let combo = 0;
-    let maxCombo = 0;
-    const ADRENALINE_COMBO = 10;
-
-    let particles = [];
-    let hitRings = [];
-    let confetti = [];
-    let runnerGhosts = [];
-    let speedLines = [];
-    let ghostSpawnTimer = 0;
-    let lastStepIndex = -1;
-
-    let shakeTimer = 0;
-    let shakeIntensity = 0;
-    let missFlashTimer = 0;
-    let ciljKonfetiIspaljeni = false;
-
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
 
@@ -1878,10 +1857,6 @@
       poslednjiProcenat = totalChecks > 0 ? Math.round((totalWeight / totalChecks) * 100) : 0;
       const rez = izracunajOcenu(poslednjiProcenat);
 
-      if (poslednjiProcenat >= 70) {
-        spawnKonfeti(65);
-      }
-
       krajOcenaEl.textContent = rez.ocena;
       krajProcenatEl.textContent = poslednjiProcenat + '%';
       krajCitatEl.textContent = rez.citat;
@@ -2031,7 +2006,6 @@
         ctx.translate(Math.round(dx), Math.round(dy));
       }
       crtajPozadinu();
-      crtajEfekteIzaTrkaca();
       crtajMaratonistu();
       crtajCombo();
       crtajConveyorBelt();
@@ -2039,22 +2013,18 @@
     }
 
     function gameLoop(timestamp) {
+      if (!isRunning) {
+        render();
+        return;
+      }
       const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
       lastTime = timestamp;
 
+      update(dt);
+      render();
+
       if (isRunning) {
-        update(dt);
-        render();
-        if (isRunning || imaAktivnihEfekata()) {
-          animationId = requestAnimationFrame(gameLoop);
-        }
-      } else if (imaAktivnihEfekata()) {
-        azurirajEfekte(dt);
-        render();
         animationId = requestAnimationFrame(gameLoop);
-      } else {
-        render();
-        animationId = null;
       }
     }
 
