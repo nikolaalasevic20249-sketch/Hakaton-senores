@@ -359,6 +359,32 @@
       pointer-events: none;
       display: none;
     }
+
+    /* Zatamnjena pozadina oko igrice */
+    #ekran-zatamnjenje {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 999;
+    }
+
+    #ekran-zatamnjenje.aktivan {
+      display: block;
+    }
+
+    /* Uvećan okvir igrice sa tamnim prostorom okolo */
+    #game-shell.uvecan {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1000;
+      width: min(88vw, calc((88vh - 60px) * 16 / 9), 1360px);
+      max-width: none;
+      margin: 0;
+      box-shadow: 0 0 0 4px #000, 0 20px 60px rgba(0, 0, 0, 0.95);
+    }
   </style>
 </head>
 <body>
@@ -378,6 +404,8 @@
   <main class="igrica-main">
     <section class="igrica-sekcija">
       <h1>BEOGRADSKI MARATON</h1>
+
+      <div id="ekran-zatamnjenje" onclick="toggleUvecanEkran()"></div>
 
       <div id="game-shell">
         <div id="game-viewport">
@@ -502,6 +530,12 @@
               <path d="M12 2l2.4 4.8L20 7.6l-4 3.9.9 5.5L12 14.4 7.1 17l.9-5.5-4-3.9 5.6-.8L12 2z"/>
             </svg>
             MEHANIKE
+          </button>
+          <button type="button" id="btn-uvecaj" class="taskbar-btn" onclick="toggleUvecanEkran()">
+            <svg id="ikonica-uvecaj" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 4v-4h2v6h-6v-2h4z"/>
+            </svg>
+            <span id="tekst-uvecaj">UVEĆAJ</span>
           </button>
         </div>
       </div>
@@ -815,6 +849,37 @@
     function zatvoriMehanike() {
       mechanicsOverlay.classList.add('hidden');
     }
+
+    function toggleUvecanEkran() {
+      const shell = document.getElementById('game-shell');
+      const backdrop = document.getElementById('ekran-zatamnjenje');
+      const tekst = document.getElementById('tekst-uvecaj');
+      const ikonica = document.getElementById('ikonica-uvecaj');
+      const btn = document.getElementById('btn-uvecaj');
+
+      const jeUvecan = shell.classList.toggle('uvecan');
+      backdrop.classList.toggle('aktivan', jeUvecan);
+      document.body.style.overflow = jeUvecan ? 'hidden' : '';
+
+      if (jeUvecan) {
+        tekst.textContent = 'SMANJI';
+        ikonica.innerHTML = '<path d="M8 4h2v6H4V8h4V4zm6 0h2v4h4v2h-6V4zM4 14h6v6H8v-4H4v-2zm10 0h6v2h-4v4h-2v-6z"/>';
+      } else {
+        tekst.textContent = 'UVEĆAJ';
+        ikonica.innerHTML = '<path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 4v-4h2v6h-6v-2h4z"/>';
+      }
+
+      if (btn) btn.blur();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const shell = document.getElementById('game-shell');
+        if (shell && shell.classList.contains('uvecan')) {
+          toggleUvecanEkran();
+        }
+      }
+    });
 
     async function akcijaLeaderboard() {
       const ulogovani = localStorage.getItem('ulogovaniKorisnik');
