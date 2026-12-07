@@ -41,27 +41,68 @@
       font-style: italic;
     }
 
-    .slika-okvir {
+    /* KONTAKT SEKCIJA */
+    .kontakt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
       margin-top: 18px;
-      padding: 16px;
+    }
+
+    .kontakt-kartica {
       background-color: #0a0714;
-      border: 3px solid var(--neon-pink);
-      box-shadow: 5px 5px 0px #000;
-      text-align: center;
+      border: 2px solid var(--neon-pink);
+      box-shadow: 4px 4px 0px #000;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .slika-okvir img {
-      max-width: 100%;
-      max-height: 360px;
-      border: 3px solid var(--neon-cyan);
+    .kontakt-kartica h3 {
+      margin: 0;
+      color: var(--neon-yellow);
+      font-size: 1rem;
+    }
+
+    .kontakt-uloga {
+      font-size: 0.75rem;
+      color: var(--neon-cyan);
+      margin-top: 4px;
+    }
+
+    .kontakt-linkovi {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kontakt-btn {
       display: block;
-      margin: 0 auto;
+      text-decoration: none;
+      text-align: center;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      border: 2px solid var(--neon-cyan);
+      color: #ffffff;
+      background-color: #130d26;
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
 
-    .slika-placeholder {
-      padding: 36px 16px;
-      border: 2px dashed #64748b;
-      color: #94a3b8;
+    .kontakt-btn:hover {
+      background-color: var(--neon-cyan);
+      color: #0a0714;
+      transform: translate(-2px, -2px);
+    }
+
+    .kontakt-btn.ig {
+      border-color: var(--neon-pink);
+    }
+
+    .kontakt-btn.ig:hover {
+      background-color: var(--neon-pink);
+      color: #ffffff;
     }
   </style>
 </head>
@@ -113,19 +154,63 @@
       </div>
     </div>
 
-    <!-- KARTICA 2: INSPIRACIJA + PROSTOR ZA SLIKU -->
+    <!-- KARTICA 2: INSPIRACIJA -->
     <div class="kartica" style="margin-top: 24px;">
       <h2>Posebna inspiracija — Uroš</h2>
       <p>
         Dok mi ovaj maraton trčimo na tastaturi sa <strong>W, A, S i D</strong>, naš drug <strong>Uroš</strong> je zapravo istrčao pravi <strong>polumaraton</strong>. On nam je bio glavna inspiracija za celu ideju i pokazao nam kako to stvarno izgleda kad izađeš na stazu.
       </p>
+    </div>
 
-      <div class="slika-okvir">
-        <!-- Kada ubaciš sliku u folder sajta (npr. uros.jpg), obriši ovaj div ispod i otkomentariši <img> liniju -->
-        <div class="slika-placeholder">
-          [ Ovde ubacujemo Uroševu sliku ]
+    <!-- KARTICA 3: KONTAKT -->
+    <div class="kartica" style="margin-top: 24px;">
+      <h2>Kontaktiraj ekipu</h2>
+      <p>Imaš pitanje, predlog za igricu ili hoćeš da se javiš? Poveži se sa nama direktno:</p>
+
+      <div class="kontakt-grid">
+        <div class="kontakt-kartica">
+          <div>
+            <h3>Igor Dokmanović</h3>
+            <div class="kontakt-uloga">Originalni Señor &bull; Design</div>
+          </div>
+          <div class="kontakt-linkovi">
+            <a href="https://instagram.com/seagrassmovie" target="_blank" rel="noopener" class="kontakt-btn ig">IG: @seagrassmovie</a>
+            <a href="mailto:igor.dokmanovic.2024.9@gimnazijapatrijarhpavle.edu.rs" class="kontakt-btn" title="igor.dokmanovic.2024.9@gimnazijapatrijarhpavle.edu.rs">Pošalji mejl</a>
+          </div>
         </div>
-        <!-- <img src="uros.jpg" alt="Naš drug Uroš na polumaratonu"> -->
+
+        <div class="kontakt-kartica">
+          <div>
+            <h3>Uroš Najčević</h3>
+            <div class="kontakt-uloga">Code &amp; Logic Architect</div>
+          </div>
+          <div class="kontakt-linkovi">
+            <a href="https://instagram.com/uros_najcevic" target="_blank" rel="noopener" class="kontakt-btn ig">IG: @uros_najcevic</a>
+            <a href="mailto:uros.najcevic.2024.9@gimnazijapatrijarhpavle.edu.rs" class="kontakt-btn" title="uros.najcevic.2024.9@gimnazijapatrijarhpavle.edu.rs">Pošalji mejl</a>
+          </div>
+        </div>
+
+        <div class="kontakt-kartica">
+          <div>
+            <h3>Nikola Alašević</h3>
+            <div class="kontakt-uloga">Frontend Wizard</div>
+          </div>
+          <div class="kontakt-linkovi">
+            <a href="https://instagram.com/alasevicc_" target="_blank" rel="noopener" class="kontakt-btn ig">IG: @alasevicc_</a>
+            <a href="mailto:nikola.alasevic.2024.9@gimnazijapatrijarhpavle.edu.rs" class="kontakt-btn" title="nikola.alasevic.2024.9@gimnazijapatrijarhpavle.edu.rs">Pošalji mejl</a>
+          </div>
+        </div>
+
+        <div class="kontakt-kartica">
+          <div>
+            <h3>Petar Bajčetić</h3>
+            <div class="kontakt-uloga">Jack of All Trades</div>
+          </div>
+          <div class="kontakt-linkovi">
+            <a href="https://instagram.com/petar_bajcetic" target="_blank" rel="noopener" class="kontakt-btn ig">IG: @petar_bajcetic</a>
+            <a href="mailto:petar.bajcetic.2024.9@gimnazijapatrijarhpavle.edu.rs" class="kontakt-btn" title="petar.bajcetic.2024.9@gimnazijapatrijarhpavle.edu.rs">Pošalji mejl</a>
+          </div>
+        </div>
       </div>
     </div>
   </main>
