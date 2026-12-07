@@ -318,6 +318,32 @@
       flex-shrink: 0;
     }
 
+    .volume-control {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-dark);
+      border: 3px solid var(--neon-cyan);
+      padding: 6px 10px;
+      box-shadow: 3px 3px 0px #000;
+      color: var(--text-light);
+    }
+
+    .volume-control svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    #volume-slider {
+      width: 86px;
+      accent-color: var(--neon-yellow);
+      cursor: pointer;
+      margin: 0;
+    }
+
     .leaderboard-header {
       display: flex;
       align-items: center;
@@ -531,6 +557,12 @@
             </svg>
             MEHANIKE
           </button>
+          <div class="volume-control" title="Jačina zvuka">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+            </svg>
+            <input type="range" id="volume-slider" min="0" max="100" value="80" aria-label="Jačina zvuka" oninput="promeniJacinuZvuka(this.value)">
+          </div>
           <button type="button" id="btn-uvecaj" class="taskbar-btn" onclick="toggleUvecanEkran()">
             <svg id="ikonica-uvecaj" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 4v-4h2v6h-6v-2h4z"/>
@@ -909,7 +941,7 @@
     const H = canvas.height;       // 270
     const SIDEWALK_Y = 164;
     const ROAD_TOP = 176;
-    const RUNNER_FOOT_Y = 208;
+    const RUNNER_FOOT_Y = 213;
     const BELT_TOP = 222;
     const BELT_H = H - BELT_TOP;   // 48
     const HIT_LINE_X = 92;
@@ -1765,7 +1797,7 @@ function crtajPozadinu() {
 }
 
     // =======================================================
-    // 5. 32-BIT PIXEL ART MARATONISTA (IZRAZ I DRUGI VETAR)
+    // 5. MARATONISTA PRILAGOĐEN SVETU (BLAG OUTLINE + 12FPS)
     // =======================================================
     const runner = {
       x: 74,
@@ -1773,34 +1805,35 @@ function crtajPozadinu() {
       frame: 'idle',
       frameIndex: 0,
       frameTimer: 0,
-      shirtColor: '#ef4444',
-      shirtShade: '#b91c1c',
-      shirtHi: '#fca5a5',
-      shortsColor: '#1e293b',
-      skinColor: '#fbd3b0',
-      skinShade: '#e0a97e',
-      hairColor: '#4a2c18',
-      hairHi: '#7c4d2b',
-      shoeColor: '#38bdf8',
+      animTime: 0,
+      shirtColor: '#a6463b',
+      shirtShade: '#7d332b',
+      shirtHi: '#c46a5f',
+      shortsColor: '#2b2f38',
+      skinColor: '#d2b49a',
+      skinShade: '#b59276',
+      hairColor: '#4a3728',
+      hairHi: '#6b513d',
+      shoeColor: '#d4b44a',
       headgearType: 'headband',
-      headgearColor: '#facc15'
+      headgearColor: '#d4b44a'
     };
 
     const SHIRTS = [
-      ['#ef4444', '#b91c1c', '#fca5a5'],
-      ['#2563eb', '#1d4ed8', '#93c5fd'],
-      ['#16a34a', '#15803d', '#86efac'],
-      ['#f97316', '#c2410c', '#fdba74'],
-      ['#06b6d4', '#0e7490', '#67e8f9'],
-      ['#ec4899', '#be185d', '#f9a8d4']
+      ['#a6463b', '#7d332b', '#c46a5f'],
+      ['#3f6f8a', '#2d5166', '#6996b0'],
+      ['#567349', '#3f5735', '#7b996c'],
+      ['#ba7e3c', '#8f5f2b', '#d49d5e'],
+      ['#467a7e', '#32595c', '#6a9ea2'],
+      ['#854663', '#613147', '#a86a87']
     ];
     const HAIRS = [
-      ['#4a2c18', '#7c4d2b'],
-      ['#1f1b24', '#4b4453'],
-      ['#c28e1e', '#facc15'],
-      ['#8c2f19', '#c24d2c']
+      ['#4a3728', '#6b513d'],
+      ['#26252b', '#45434d'],
+      ['#a8843e', '#c7a45a'],
+      ['#7a3c29', '#9e563f']
     ];
-    const ACCENTS = ['#facc15', '#ffffff', '#ef4444', '#38bdf8', '#22c55e'];
+    const ACCENTS = ['#d4b44a', '#e0ddd2', '#a6463b', '#5d8aa8', '#5f7a53'];
     const HEADGEARS = ['none', 'headband', 'cap'];
 
     function randomizujTrkaca() {
@@ -1822,138 +1855,150 @@ function crtajPozadinu() {
       const isTense = currentRegion === 2 && runner.frame !== 'idle';
       const isSecondWind = currentRegion === 4 && runner.frame !== 'idle';
 
-      const bounce = (runner.frame !== 'idle' && runner.frameIndex % 2 === 0) ? (isTired ? -1 : -2) : (isTired ? 1 : 0);
-      const topY = Math.floor(runner.footY - 54 + bounce);
-      const headShift = isTired ? 2 : 0;
+      // 12fps kvantizovan ciklus od 8 frejmova
+      const step12 = runner.frame === 'idle' ? -1 : (Math.floor(runner.animTime * 12) % 8);
+      const phase = step12 >= 0 ? (step12 / 8) * Math.PI * 2 : 0;
+      const stride = step12 >= 0 ? Math.sin(phase) : 0;
+      const liftCos = step12 >= 0 ? Math.cos(phase) : 1;
+      const bounce = step12 >= 0 ? -Math.abs(liftCos) * (isTired ? 1.0 : 1.6) : 0;
+
+      const topY = Math.floor(runner.footY - 54 + bounce) + (isTired ? 1 : 0);
+      const headShift = isTired ? 2 : (step12 >= 0 ? 1 : 0);
 
       if (isSecondWind) {
-        const off1 = (runner.frameIndex * 5) % 12;
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.78)';
-        ctx.fillRect(rx - 14 - off1, topY + 12, 14, 2);
-        ctx.fillRect(rx - 18 + (off1 % 6), topY + 34, 16, 2);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
-        ctx.fillRect(rx - 20 - (off1 % 8), topY + 23, 18, 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.fillRect(rx - 10 - off1, topY + 44, 10, 2);
+        const off1 = (Math.max(0, step12) * 3) % 12;
+        ctx.fillStyle = 'rgba(176, 132, 222, 0.55)';
+        ctx.fillRect(rx - 14 - off1, topY + 12, 13, 2);
+        ctx.fillRect(rx - 18 + (off1 % 6), topY + 34, 15, 2);
+        ctx.fillStyle = 'rgba(110, 175, 205, 0.6)';
+        ctx.fillRect(rx - 20 - (off1 % 8), topY + 23, 16, 2);
       }
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-      ctx.fillRect(rx + 6, runner.footY, 24, 3);
-      ctx.fillRect(rx + 9, runner.footY - 1, 18, 4);
+      // Meka senka tačno pod stopalima na asfaltu
+      const shadowW = step12 >= 0 ? Math.round(22 - Math.abs(bounce) * 1.5) : 22;
+      ctx.fillStyle = 'rgba(15, 18, 22, 0.36)';
+      ctx.fillRect(rx + 18 - Math.floor(shadowW / 2), runner.footY - 1, shadowW, 3);
 
-      const px = (gx, gy, gw, gh, c) => {
+      const SOFT_OL = 'rgba(22, 24, 28, 0.34)';
+      const box = (gx, gy, gw, gh, c, withOl) => {
         ctx.fillStyle = c;
-        ctx.fillRect(rx + gx, topY + gy, gw, gh);
+        ctx.fillRect(Math.round(rx + gx), Math.round(topY + gy), Math.round(gw), Math.round(gh));
+        if (withOl) {
+          ctx.strokeStyle = SOFT_OL;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.round(rx + gx) + 0.5, Math.round(topY + gy) + 0.5, Math.round(gw) - 1, Math.round(gh) - 1);
+        }
       };
-      const OL = '#1b1118';
 
+      const legSwing = Math.round(stride * 6);
+      const armSwing = Math.round(-stride * 5);
+
+      // Zadnja noga (savijanje kolena kad se podigne)
+      const backLegX = 15 - legSwing;
+      const backLift = step12 >= 0 ? Math.max(0, Math.round(stride * 3.5)) : 0;
+      box(backLegX, 40 - Math.floor(backLift * 0.4), 4, 6, runner.skinShade, true);
+      box(backLegX - (backLift > 1 ? 2 : 0), 45 - backLift, 4, 5, runner.skinShade, true);
+      box(backLegX - (backLift > 1 ? 2 : 0), 50 - backLift, 6, 4, shade(runner.shoeColor, -0.2), true);
+
+      // Zadnja ruka (savijena u laktu)
+      if (step12 >= 0) {
+        box(16 - armSwing, 21, 4, 6, runner.skinShade, true);
+        box(18 - armSwing, 25, 5, 3, runner.skinShade, true);
+      } else {
+        box(9, 21, 3, 11, runner.skinShade, true);
+      }
+
+      // Torzo (blagi nagib napred pri trčanju)
+      const torsoShift = isTired ? 2 : (step12 >= 0 ? 1 : 0);
+      box(12 + torsoShift, 20, 12, 14, runner.shirtColor, true);
+      ctx.fillStyle = runner.shirtShade;
+      ctx.fillRect(rx + 12 + torsoShift, topY + 20, 3, 14);
+      ctx.fillStyle = runner.shirtHi;
+      ctx.fillRect(rx + 21 + torsoShift, topY + 20, 3, 13);
+      ctx.fillStyle = '#e6e3d8';
+      ctx.fillRect(rx + 15 + torsoShift, topY + 23, 8, 6);
+      ctx.fillStyle = '#2b2f38';
+      ctx.fillRect(rx + 16 + torsoShift, topY + 25, 6, 2);
+
+      // Šorts
+      box(12, 34, 12, 6, runner.shortsColor, true);
+
+      // Prednja noga (donji deo patike na topY + 54 = runner.footY)
+      const frontLegX = 16 + legSwing;
+      const frontLift = step12 >= 0 ? Math.max(0, Math.round(-stride * 3.5)) : 0;
+      box(frontLegX, 40 - Math.floor(frontLift * 0.4), 4, 6, runner.skinColor, true);
+      box(frontLegX - (frontLift > 1 ? 2 : 0), 45 - frontLift, 4, 5, runner.skinColor, true);
+      box(frontLegX - (frontLift > 1 ? 2 : 0), 50 - frontLift, 6, 4, runner.shoeColor, true);
+      ctx.fillStyle = '#e6e3d8';
+      ctx.fillRect(rx + frontLegX - (frontLift > 1 ? 2 : 0), topY + 53 - frontLift, 6, 1);
+
+      // Prednja ruka (savijena u laktu)
+      if (step12 >= 0) {
+        box(15 + armSwing, 21, 4, 6, runner.skinColor, true);
+        box(17 + armSwing, 25, 5, 3, runner.skinColor, true);
+      } else {
+        box(24, 21, 3, 11, runner.skinColor, true);
+      }
+
+      // Vrat i Glava
       const hy = isTired ? 1 : 0;
-      px(11 + headShift, 3 + hy, 14, 15, OL);
-      px(12 + headShift, 4 + hy, 12, 13, runner.skinColor);
-      px(12 + headShift, 14 + hy, 12, 3, runner.skinShade);
+      ctx.fillStyle = runner.skinShade;
+      ctx.fillRect(rx + 15 + (step12 >= 0 ? 1 : 0), topY + 18, 6, 2);
+
+      box(12 + headShift, 4 + hy, 12, 13, runner.skinColor, true);
+      ctx.fillStyle = runner.skinShade;
+      ctx.fillRect(rx + 12 + headShift, topY + 14 + hy, 12, 3);
 
       if (isTired) {
-        px(17 + headShift, 12 + hy, 4, 2, '#f87171');
-        px(21 + headShift, 14 + hy, 3, 2, '#7f1d1d');
+        ctx.fillStyle = '#c46a5f';
+        ctx.fillRect(rx + 17 + headShift, topY + 12 + hy, 4, 2);
+        ctx.fillStyle = '#6b2a26';
+        ctx.fillRect(rx + 21 + headShift, topY + 14 + hy, 3, 2);
       } else if (isTense) {
-        px(21 + headShift, 14 + hy, 2, 1, '#7c2d12');
+        ctx.fillStyle = '#6b3b2e';
+        ctx.fillRect(rx + 21 + headShift, topY + 14 + hy, 2, 1);
       }
 
-      px(20 + headShift, 9 + hy, 3, 4, '#ffffff');
-      px(21 + headShift, 9 + hy, 2, 4, '#0f172a');
+      ctx.fillStyle = '#e6e3d8';
+      ctx.fillRect(rx + 20 + headShift, topY + 9 + hy, 3, 4);
+      ctx.fillStyle = '#1c1e22';
+      ctx.fillRect(rx + 21 + headShift, topY + 9 + hy, 2, 4);
+      ctx.fillStyle = runner.hairColor;
       if (isTense || isTired || isSecondWind) {
-        px(19 + headShift, 7 + hy, 2, 1, runner.hairColor);
-        px(21 + headShift, 8 + hy, 2, 1, runner.hairColor);
+        ctx.fillRect(rx + 19 + headShift, topY + 7 + hy, 2, 1);
+        ctx.fillRect(rx + 21 + headShift, topY + 8 + hy, 2, 1);
       } else {
-        px(20 + headShift, 7 + hy, 3, 1, runner.hairColor);
+        ctx.fillRect(rx + 20 + headShift, topY + 7 + hy, 3, 1);
       }
 
-      px(10 + headShift, 1 + hy, 15, 7, OL);
-      px(11 + headShift, 2 + hy, 13, 5, runner.hairColor);
-      px(13 + headShift, 2 + hy, 7, 2, runner.hairHi);
-      px(11 + headShift, 6 + hy, 4, 7, runner.hairColor);
+      box(11 + headShift, 2 + hy, 13, 5, runner.hairColor, true);
+      ctx.fillStyle = runner.hairHi;
+      ctx.fillRect(rx + 13 + headShift, topY + 2 + hy, 7, 2);
+      ctx.fillStyle = runner.hairColor;
+      ctx.fillRect(rx + 11 + headShift, topY + 6 + hy, 4, 7);
 
       if (isSecondWind) {
-        px(10 + headShift, 5 + hy, 15, 4, OL);
-        px(11 + headShift, 6 + hy, 13, 2, '#c084fc');
+        box(11 + headShift, 6 + hy, 13, 2, '#a77bd6', false);
       } else if (runner.headgearType === 'headband') {
-        px(10 + headShift, 5 + hy, 15, 4, OL);
-        px(11 + headShift, 6 + hy, 13, 2, runner.headgearColor);
+        box(11 + headShift, 6 + hy, 13, 2, runner.headgearColor, false);
       } else if (runner.headgearType === 'cap') {
-        px(10 + headShift, 1 + hy, 15, 5, OL);
-        px(11 + headShift, 2 + hy, 13, 4, runner.headgearColor);
-        px(23 + headShift, 4 + hy, 7, 3, OL);
-        px(23 + headShift, 5 + hy, 6, 1, runner.headgearColor);
+        box(11 + headShift, 2 + hy, 13, 4, runner.headgearColor, true);
+        box(23 + headShift, 5 + hy, 6, 2, runner.headgearColor, true);
       }
 
       if (isTense || isTired) {
-        const dropOffset = (runner.frameIndex % 2) * 2;
-        px(15 + headShift, 7 + hy + dropOffset, 2, 3, '#38bdf8');
+        const dropOffset = (Math.max(0, step12) % 2) * 2;
+        ctx.fillStyle = '#7da9c2';
+        ctx.fillRect(rx + 15 + headShift, topY + 7 + hy + dropOffset, 2, 3);
         if (isTired) {
-          px(12 + headShift, 9 + hy - dropOffset, 2, 3, '#7dd3fc');
-          px(24 + headShift, 6 + hy + dropOffset, 2, 3, '#38bdf8');
+          ctx.fillRect(rx + 12 + headShift, topY + 9 + hy - dropOffset, 2, 3);
+          ctx.fillRect(rx + 24 + headShift, topY + 6 + hy + dropOffset, 2, 3);
         }
       }
 
-      px(15, 18, 6, 2, runner.skinShade);
-
-      const torsoShift = isTired ? 1 : 0;
-      px(11 + torsoShift, 19, 14, 16, OL);
-      px(12 + torsoShift, 20, 12, 14, runner.shirtColor);
-      px(12 + torsoShift, 20, 3, 14, runner.shirtShade);
-      px(21 + torsoShift, 20, 3, 13, runner.shirtHi);
-      px(15 + torsoShift, 23, 8, 6, '#ffffff');
-      px(16 + torsoShift, 25, 6, 2, '#1e293b');
-
-      px(11, 34, 14, 7, OL);
-      px(12, 35, 12, 5, runner.shortsColor);
-
-      const f = runner.frame === 'idle' ? -1 : runner.frameIndex;
-      if (f === -1) {
-        px(8, 20, 4, 12, OL);  px(9, 21, 2, 10, runner.skinColor);
-        px(24, 20, 4, 12, OL); px(25, 21, 2, 10, runner.skinColor);
-
-        px(12, 40, 5, 11, OL); px(13, 40, 3, 8, runner.skinColor);
-        px(12, 49, 7, 5, OL);  px(13, 50, 5, 3, runner.shoeColor);
-        px(13, 52, 5, 1, '#ffffff');
-
-        px(19, 40, 5, 11, OL); px(20, 40, 3, 8, runner.skinColor);
-        px(19, 49, 7, 5, OL);  px(20, 50, 5, 3, runner.shoeColor);
-        px(20, 52, 5, 1, '#ffffff');
-      } else if (f === 0) {
-        px(8, 20, 4, 10, OL);  px(9, 21, 2, 8, runner.skinColor);
-        px(24, 22, 7, 5, OL);  px(24, 23, 6, 3, runner.skinColor);
-
-        px(10, 40, 5, 10, OL); px(11, 40, 3, 8, runner.skinShade);
-        px(8, 49, 7, 5, OL);   px(9, 50, 5, 3, runner.shoeColor);
-
-        px(20, 39, 5, 10, OL); px(21, 40, 3, 8, runner.skinColor);
-        px(21, 47, 7, 5, OL);  px(22, 48, 5, 3, runner.shoeColor);
-      } else if (f === 1) {
-        px(14, 22, 7, 7, OL);  px(15, 23, 5, 5, runner.skinColor);
-
-        px(13, 40, 5, 11, OL); px(14, 40, 3, 9, runner.skinColor);
-        px(13, 49, 7, 5, OL);  px(14, 50, 5, 3, runner.shoeColor);
-
-        px(18, 40, 5, 10, OL); px(19, 40, 3, 8, runner.skinShade);
-        px(18, 48, 7, 5, OL);  px(19, 49, 5, 3, runner.shoeColor);
-      } else if (f === 2) {
-        px(23, 20, 5, 10, OL); px(24, 21, 3, 8, runner.skinColor);
-        px(7, 23, 5, 7, OL);   px(8, 24, 3, 5, runner.skinShade);
-
-        px(20, 40, 5, 11, OL); px(21, 40, 3, 9, runner.skinColor);
-        px(21, 49, 7, 5, OL);  px(22, 50, 5, 3, runner.shoeColor);
-
-        px(10, 39, 5, 9, OL);  px(11, 40, 3, 7, runner.skinShade);
-        px(8, 46, 7, 5, OL);   px(9, 47, 5, 3, runner.shoeColor);
-      } else {
-        px(15, 22, 7, 7, OL);  px(16, 23, 5, 5, runner.skinColor);
-
-        px(14, 40, 5, 11, OL); px(15, 40, 3, 9, runner.skinColor);
-        px(15, 49, 7, 5, OL);  px(16, 50, 5, 3, runner.shoeColor);
-
-        px(19, 39, 5, 10, OL); px(20, 40, 3, 8, runner.skinShade);
-        px(20, 47, 7, 5, OL);  px(21, 48, 5, 3, runner.shoeColor);
+      if (currentRegion === 4) {
+        ctx.fillStyle = 'rgba(14, 12, 28, 0.16)';
+        ctx.fillRect(rx + 6, topY, 26, 54);
       }
     }
 
@@ -2020,11 +2065,42 @@ function crtajPozadinu() {
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
+    let masterGain = null;
+    let masterVolume = 0.8;
+
+    const bgMusic = new Audio('ukijolly.mp3');
+    bgMusic.loop = true;
+    bgMusic.preload = 'auto';
+    bgMusic.volume = masterVolume * 0.25;
+    bgMusic.addEventListener('error', () => {
+      if (bgMusic.src.endsWith('ukijolly.mp3')) {
+        bgMusic.src = 'ukijolly.wav';
+        bgMusic.load();
+      }
+    });
+
+    function promeniJacinuZvuka(vrednost) {
+      masterVolume = Math.max(0, Math.min(1, Number(vrednost) / 100));
+      bgMusic.volume = masterVolume * 0.25;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(masterVolume * 1.9, audioCtx.currentTime);
+      }
+    }
+
+    function ensureAudioCtx() {
+      if (!AudioCtx) return false;
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = masterVolume * 1.9;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return true;
+    }
 
     function svirajTon(freq, trajanje, tip = 'square', jacina = 0.08) {
-      if (!AudioCtx) return;
-      if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!ensureAudioCtx()) return;
 
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -2034,15 +2110,13 @@ function crtajPozadinu() {
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + trajanje);
 
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterGain);
       osc.start();
       osc.stop(audioCtx.currentTime + trajanje);
     }
 
     function svirajPobeduIPubliku() {
-      if (!AudioCtx) return;
-      if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!ensureAudioCtx()) return;
 
       const now = audioCtx.currentTime;
 
@@ -2057,7 +2131,7 @@ function crtajPozadinu() {
         gain.gain.setValueAtTime(0.09, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(masterGain);
         osc.start(t);
         osc.stop(t + dur + 0.02);
       });
@@ -2088,7 +2162,7 @@ function crtajPozadinu() {
 
       crowdSrc.connect(filter);
       filter.connect(crowdGain);
-      crowdGain.connect(audioCtx.destination);
+      crowdGain.connect(masterGain);
       crowdSrc.start(now);
       crowdSrc.stop(now + 2.4);
 
@@ -2103,7 +2177,7 @@ function crtajPozadinu() {
         vGain.gain.setValueAtTime(0.055, now + off);
         vGain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.36);
         vOsc.connect(vGain);
-        vGain.connect(audioCtx.destination);
+        vGain.connect(masterGain);
         vOsc.start(now + off);
         vOsc.stop(now + off + 0.38);
       });
@@ -2616,12 +2690,7 @@ function crtajPozadinu() {
           runner.frame = 'idle';
         } else {
           runner.frame = 'run';
-          const stepInterval = Math.max(0.08, 0.24 - (currentSpeed / targetSpeed) * 0.14);
-          runner.frameTimer += dt;
-          if (runner.frameTimer >= stepInterval) {
-            runner.frameTimer = 0;
-            runner.frameIndex = (runner.frameIndex + 1) % 4;
-          }
+          runner.animTime += dt * (currentSpeed / Math.max(1, targetSpeed));
         }
 
         for (const p of particles) {
@@ -2656,6 +2725,8 @@ function crtajPozadinu() {
             finishSlowdownTimer = 2.8;
             finishLinePostX = runner.x + 24;
             conveyorKeys = [];
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
             spawnConfetti();
             svirajPobeduIPubliku();
             return;
@@ -2718,12 +2789,7 @@ function crtajPozadinu() {
         runner.frame = 'idle';
       } else {
         runner.frame = 'run';
-        const stepInterval = Math.max(0.08, 0.24 - (currentSpeed / targetSpeed) * 0.14);
-        runner.frameTimer += dt;
-        if (runner.frameTimer >= stepInterval) {
-          runner.frameTimer = 0;
-          runner.frameIndex = (runner.frameIndex + 1) % 4;
-        }
+        runner.animTime += dt * (currentSpeed / Math.max(1, targetSpeed));
       }
 
       if (!transitioning || transitionSeamX <= runner.x + 150) {
@@ -2857,6 +2923,11 @@ function crtajPozadinu() {
       runner.frame = 'idle';
       runner.frameIndex = 0;
       runner.frameTimer = 0;
+      runner.animTime = 0;
+
+      bgMusic.currentTime = 0;
+      bgMusic.volume = masterVolume * 0.25;
+      bgMusic.play().catch(() => {});
 
       startOverlay.classList.add('hidden');
       gameoverOverlay.classList.add('hidden');
